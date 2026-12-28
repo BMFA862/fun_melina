@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attrape le Moustique!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: crosshair;
+            user-select: none;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        #mosquito {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.1s ease-out;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+        }
+
+        #mosquito.landed {
+            animation: landed-wobble 0.5s ease-in-out infinite;
+        }
+
+        #mosquito.flying {
+            animation: fly-wobble 0.1s ease-in-out infinite;
+        }
+
+        @keyframes landed-wobble {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes fly-wobble {
+            0%, 100% { transform: rotate(-10deg) translateY(-2px); }
+            50% { transform: rotate(10deg) translateY(2px); }
+        }
+
+        #score-panel {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1.2rem;
+            display: flex;
+            gap: 30px;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-value {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #00ff88;
+        }
+
+        #win-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        #win-screen.show {
+            display: flex;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #win-screen h1 {
+            color: #00ff88;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #00ff88;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        #win-screen p {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        #restart-btn {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border: none;
+            border-radius: 30px;
+            color: #1a1a2e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+        }
+
+        #restart-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(0, 255, 136, 0.6);
+        }
+
+        .hit-effect {
+            position: absolute;
+            pointer-events: none;
+            font-size: 30px;
+            animation: hitPop 0.5s ease-out forwards;
+            z-index: 50;
+        }
+
+        @keyframes hitPop {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        .click-ripple {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 100, 100, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: ripple 0.4s ease-out forwards;
+            z-index: 5;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        #shadow {
+            position: absolute;
+            width: 30px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+            filter: blur(3px);
+            z-index: 1;
+        }
+
+        #instructions {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="score-panel">
+            <div class="score-item">
+                🎯 Touches: <span class="score-value" id="hits">0</span>/3
+            </div>
+            <div class="score-item">
+                🦟 État: <span id="state">En vol</span>
+            </div>
+        </div>
+
+        <div id="shadow"></div>
+        <div id="mosquito">🦟</div>
+
+        <div id="win-screen">
+            <h1>🎉 VICTOIRE!</h1>
+            <p>Tu as écrasé le moustique!</p>
+            <button id="restart-btn">🔄 Rejouer</button>
+        </div>
+
+        <div id="instructions">
+            Clique sur le moustique pour l'écraser! 3 touches pour gagner.
+        </div>
+    </div>
+
+    <script>
+        const mosquito = document.getElementById('mosquito');
+        const shadow = document.getElementById('shadow');
+        const hitsDisplay = document.getElementById('hits');
+        const stateDisplay = document.getElementById('state');
+        const winScreen = document.getElementById('win-screen');
+        const restartBtn = document.getElementById('restart-btn');
+        const gameContainer = document.getElementById('game-container');
+
+        let hits = 0;
+        let isFlying = true;
+        let currentX = window.innerWidth / 2;
+        let currentY = window.innerHeight / 2;
+        let targetX = currentX;
+        let targetY = currentY;
+        let currentScale = 1;
+        let targetScale = 1;
+        let lastClickX = -1000;
+        let lastClickY = -1000;
+        let lastClickTime = 0;
+        let animationId = null;
+        let stateTimeout = null;
+        let gameOver = false;
+
+        // Vitesse du moustique (pixels par frame à 60fps)
+        const MOSQUITO_SPEED = 12;
+        const SCALE_SPEED = 0.05;
+        const AVOIDANCE_DURATION = 2000;
+        const MIN_SCALE = 0.4;
+        const MAX_SCALE = 1.3;
+
+        function init() {
+            hits = 0;
+            isFlying = true;
+            gameOver = false;
+            currentX = window.innerWidth / 2;
+            currentY = window.innerHeight / 2;
+            targetX = currentX;
+            targetY = currentY;
+            currentScale = 1;
+            targetScale = 1;
+            lastClickX = -1000;
+            lastClickY = -1000;
+            lastClickTime = 0;
+
+            hitsDisplay.textContent = '0';
+            winScreen.classList.remove('show');
+            mosquito.style.display = 'block';
+            shadow.style.display = 'block';
+
+            updateMosquitoPosition();
+            scheduleNextState();
+            animate();
+        }
+
+        function getRandomDuration() {
+            return 200 + Math.random() * 6800; // 0.2s à 7s
+        }
+
+        function getRandomPosition() {
+            const padding = 80;
+            const now = Date.now();
+            let x, y;
+
+            // Si le joueur a cliqué récemment, s'éloigner de ce point
+            if (now - lastClickTime < AVOIDANCE_DURATION) {
+                const avoidanceStrength = 1 - (now - lastClickTime) / AVOIDANCE_DURATION;
+                
+                // Générer une position aléatoire
+                x = padding + Math.random() * (window.innerWidth - 2 * padding);
+                y = padding + Math.random() * (window.innerHeight - 2 * padding);
+
+                // Calculer la direction opposée au clic
+                const dx = x - lastClickX;
+                const dy = y - lastClickY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 300) {
+                    // Pousser dans la direction opposée
+                    const pushStrength = (300 - dist) * avoidanceStrength;
+                    x += (dx / dist) * pushStrength;
+                    y += (dy / dist) * pushStrength;
+                }
+            } else {
+                x = padding + Math.random() * (window.innerWidth - 2 * padding);
+                y = padding + Math.random() * (window.innerHeight - 2 * padding);
+            }
+
+            // Garder dans les limites
+            x = Math.max(padding, Math.min(window.innerWidth - padding, x));
+            y = Math.max(padding, Math.min(window.innerHeight - padding, y));
+
+            return { x, y };
+        }
+
+        function scheduleNextState() {
+            if (gameOver) return;
+
+            clearTimeout(stateTimeout);
+            const duration = getRandomDuration();
+
+            stateTimeout = setTimeout(() => {
+                if (gameOver) return;
+
+                if (isFlying) {
+                    // Atterrir
+                    isFlying = false;
+                    targetScale = MIN_SCALE + Math.random() * 0.3; // Plus petit quand posé
+                    mosquito.classList.remove('flying');
+                    mosquito.classList.add('landed');
+                    stateDisplay.textContent = 'Posé';
+                } else {
+                    // Décoller
+                    isFlying = true;
+                    const pos = getRandomPosition();
+                    targetX = pos.x;
+                    targetY = pos.y;
+                    targetScale = 0.7 + Math.random() * 0.6; // Taille variable en vol
+                    mosquito.classList.remove('landed');
+                    mosquito.classList.add('flying');
+                    stateDisplay.textContent = 'En vol';
+                }
+
+                scheduleNextState();
+            }, duration);
+        }
+
+        function updateMosquitoPosition() {
+            mosquito.style.left = currentX + 'px';
+            mosquito.style.top = currentY + 'px';
+            mosquito.style.fontSize = (40 * currentScale) + 'px';
+
+            // Ombre suit le moustique mais reste "au sol"
+            const shadowScale = currentScale * 0.8;
+            shadow.style.left = (currentX + 15) + 'px';
+            shadow.style.top = (currentY + 50 * currentScale) + 'px';
+            shadow.style.width = (30 * shadowScale) + 'px';
+            shadow.style.opacity = isFlying ? 0.2 : 0.4;
+        }
+
+        function animate() {
+            if (gameOver) return;
+
+            // Déplacement fluide vers la cible
+            if (isFlying) {
+                const dx = targetX - currentX;
+                const dy = targetY - currentY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist > 5) {
+                    currentX += (dx / dist) * Math.min(MOSQUITO_SPEED, dist);
+                    currentY += (dy / dist) * Math.min(MOSQUITO_SPEED, dist);
+
+                    // Rotation basée sur la direction
+                    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+                    mosquito.style.transform = `rotate(${angle + 90}deg)`;
+                } else {
+                    // Arrivé à destination, nouvelle cible
+                    const pos = getRandomPosition();
+                    targetX = pos.x;
+                    targetY = pos.y;
+                }
+            }
+
+            // Interpolation de l'échelle
+            const scaleDiff = targetScale - currentScale;
+            if (Math.abs(scaleDiff) > 0.01) {
+                currentScale += scaleDiff * SCALE_SPEED * 2;
+            }
+
+            updateMosquitoPosition();
+            animationId = requestAnimationFrame(animate);
+        }
+
+        // Gestion des clics
+        gameContainer.addEventListener('click', (e) => {
+            if (gameOver) return;
+
+            lastClickX = e.clientX;
+            lastClickY = e.clientY;
+            lastClickTime = Date.now();
+
+            // Effet de clic
+            const ripple = document.createElement('div');
+            ripple.className = 'click-ripple';
+            ripple.style.left = (e.clientX - 20) + 'px';
+            ripple.style.top = (e.clientY - 20) + 'px';
+            gameContainer.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 400);
+
+            // Si en vol, faire fuir le moustique
+            if (isFlying) {
+                const pos = getRandomPosition();
+                targetX = pos.x;
+                targetY = pos.y;
+            }
+        });
+
+        mosquito.addEventListener('click', (e) => {
+            if (gameOver) return;
+            e.stopPropagation();
+
+            hits++;
+            hitsDisplay.textContent = hits;
+
+            // Effet de touche
+            const hitEffect = document.createElement('div');
+            hitEffect.className = 'hit-effect';
+            hitEffect.textContent = '💥';
+            hitEffect.style.left = currentX + 'px';
+            hitEffect.style.top = currentY + 'px';
+            gameContainer.appendChild(hitEffect);
+            setTimeout(() => hitEffect.remove(), 500);
+
+            if (hits >= 3) {
+                // Victoire!
+                gameOver = true;
+                mosquito.style.display = 'none';
+                shadow.style.display = 'none';
+                cancelAnimationFrame(animationId);
+                clearTimeout(stateTimeout);
+                
+                setTimeout(() => {
+                    winScreen.classList.add('show');
+                }, 300);
+            } else {
+                // Faire fuir le moustique
+                isFlying = true;
+                const pos = getRandomPosition();
+                targetX = pos.x;
+                targetY = pos.y;
+                targetScale = 0.8 + Math.random() * 0.5;
+                mosquito.classList.remove('landed');
+                mosquito.classList.add('flying');
+                stateDisplay.textContent = 'En vol';
+                
+                clearTimeout(stateTimeout);
+                scheduleNextState();
+            }
+        });
+
+        restartBtn.addEventListener('click', init);
+
+        // Démarrer le jeu
+        init();
+
+        // Redimensionnement
+        window.addEventListener('resize', () => {
+            if (currentX > window.innerWidth - 50) currentX = window.innerWidth - 100;
+            if (currentY > window.innerHeight - 50) currentY = window.innerHeight - 100;
+            if (targetX > window.innerWidth - 50) targetX = window.innerWidth - 100;
+            if (targetY > window.innerHeight - 50) targetY = window.innerHeight - 100;
+        });
+    </script>
+</body>
+</html>

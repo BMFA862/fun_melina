@@ -11,6 +11,12 @@
       "image": "jeux/le-jardin-des-chats/presentation.svg",
       "lien": "jeux/le-jardin-des-chats/index.html",
       "description": "Explore le jardin et retrouve tous les chats perdus !"
+    },
+    {
+      "nom": "Moustique",
+      "image": "jeux/moustique/presentation.png",
+      "lien": "jeux/moustique/index.html",
+      "description": "Attrape le moustique avant qu'il ne pique !"
     }
   ]
 }

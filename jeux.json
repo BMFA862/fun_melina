@@ -1,0 +1,10 @@
+{
+  "jeux": [
+    {
+      "nom": "Méli Memory",
+      "image": "jeux/meli-memory/presentation.svg",
+      "lien": "jeux/meli-memory/index.html",
+      "description": "Retrouve toutes les paires de cartes cachées et bats ton record de coups !"
+    }
+  ]
+}

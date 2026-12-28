@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Présentation de Méli Memory">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1d8f"/>
+      <stop offset=".45" stop-color="#7c3aed"/>
+      <stop offset=".8" stop-color="#ff5fa2"/>
+      <stop offset="1" stop-color="#ffb020"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dos" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cff"/>
+      <stop offset="1" stop-color="#ff5fa2"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#ffb020"/>
+    </linearGradient>
+    <linearGradient id="ombre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b0b4a" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1b0b4a" stop-opacity="0"/>
+    </linearGradient>
+    <path id="etincelle" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/>
+  </defs>
+
+  <!-- Fond -->
+  <rect width="1200" height="750" fill="url(#ciel)"/>
+  <circle cx="600" cy="400" r="420" fill="url(#halo)"/>
+
+  <!-- Bulles décoratives -->
+  <g fill="#ffffff" opacity=".14">
+    <circle cx="110" cy="120" r="95"/>
+    <circle cx="1090" cy="610" r="150"/>
+    <circle cx="1020" cy="110" r="48"/>
+    <circle cx="170" cy="630" r="62"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="4">
+    <circle cx="330" cy="160" r="34"/>
+    <circle cx="900" cy="230" r="24"/>
+    <circle cx="760" cy="90" r="16"/>
+  </g>
+
+  <!-- Étoiles -->
+  <g fill="#ffe08a">
+    <use href="#etincelle" transform="translate(200 240) scale(1.5)"/>
+    <use href="#etincelle" transform="translate(985 330) scale(1.1)"/>
+    <use href="#etincelle" transform="translate(420 100) scale(.9)"/>
+    <use href="#etincelle" transform="translate(660 170) scale(.7)"/>
+    <use href="#etincelle" transform="translate(130 470) scale(.8)"/>
+    <use href="#etincelle" transform="translate(1090 470) scale(1.3)"/>
+    <use href="#etincelle" transform="translate(300 560) scale(.7)"/>
+  </g>
+  <g fill="#2dd4f5">
+    <circle cx="280" cy="330" r="7"/>
+    <circle cx="930" cy="160" r="6"/>
+    <circle cx="520" cy="210" r="5"/>
+    <circle cx="1060" cy="230" r="9"/>
+  </g>
+
+  <!-- Ombre sous les cartes -->
+  <ellipse cx="600" cy="640" rx="430" ry="70" fill="url(#ombre)"/>
+
+  <!-- Éventail de cartes -->
+  <g transform="translate(600 470)">
+    <g transform="translate(-235 52) rotate(-26)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="url(#dos)" stroke="#ffffff" stroke-opacity=".4" stroke-width="5"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="6"/>
+      <path d="M0 -22 L6 -6 L23 -5 L10 5 L14 22 L0 12 L-14 22 L-10 5 L-23 -5 L-6 -6 Z" fill="#ffffff" fill-opacity=".7"/>
+    </g>
+
+    <g transform="translate(235 52) rotate(26)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="url(#dos)" stroke="#ffffff" stroke-opacity=".4" stroke-width="5"/>
+      <circle cx="0" cy="0" r="44" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="6"/>
+      <path d="M0 -22 L6 -6 L23 -5 L10 5 L14 22 L0 12 L-14 22 L-10 5 L-23 -5 L-6 -6 Z" fill="#ffffff" fill-opacity=".7"/>
+    </g>
+
+    <g transform="translate(-155 26) rotate(-17)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="#fff7fb"/>
+      <path d="M14 -42 A42 42 0 1 0 14 42 A34 34 0 1 1 14 -42 Z" fill="#8b5cff"/>
+      <circle cx="26" cy="-22" r="6" fill="#ffd166"/>
+    </g>
+
+    <g transform="translate(155 26) rotate(17)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="#fff7fb"/>
+      <path d="M0 -46 L40 0 L0 46 L-40 0 Z" fill="#2dd4f5"/>
+      <path d="M0 -24 L21 0 L0 24 L-21 0 Z" fill="#a5f3fc"/>
+    </g>
+
+    <g transform="translate(-78 10) rotate(-8)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="#fff7fb"/>
+      <path d="M0 38 C -44 10 -50 -24 -26 -37 C -12 -44 0 -33 0 -22 C 0 -33 12 -44 26 -37 C 50 -24 44 10 0 38 Z" fill="#ff5fa2"/>
+    </g>
+
+    <g transform="translate(78 10) rotate(8)">
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="#fff7fb"/>
+      <circle cx="-19" cy="0" r="19" fill="#34d399"/>
+      <circle cx="19" cy="0" r="19" fill="#34d399"/>
+      <circle cx="0" cy="-19" r="19" fill="#34d399"/>
+      <circle cx="0" cy="19" r="19" fill="#34d399"/>
+      <circle cx="0" cy="0" r="13" fill="#ffd166"/>
+    </g>
+
+    <g transform="rotate(0)">
+      <rect x="-88" y="-119" width="176" height="238" rx="28" fill="#1b0b4a" fill-opacity=".35" transform="translate(0 8)"/>
+      <rect x="-85" y="-115" width="170" height="230" rx="26" fill="#fff7fb"/>
+      <path d="M0 -52 L15 -17 L52 -14 L23 10 L33 48 L0 27 L-33 48 L-23 10 L-52 -14 L-15 -17 Z" fill="url(#or)" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

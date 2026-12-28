@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Méli Memory</title>
+  <link rel="icon" href="logo.svg">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.4vh, 24px);
+      padding: clamp(10px, 2.5vh, 26px) 14px;
+      font-family: "Fredoka", "Baloo 2", "Segoe UI", system-ui, sans-serif;
+      color: #f5f2ff;
+      background:
+        radial-gradient(800px 500px at 10% 0%, rgba(139, 92, 255, .45), transparent 60%),
+        radial-gradient(700px 500px at 100% 10%, rgba(255, 95, 162, .3), transparent 60%),
+        radial-gradient(800px 600px at 50% 110%, rgba(45, 212, 245, .18), transparent 60%),
+        #140f33;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .jeu-tete {
+      width: min(92vw, 560px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -.3px;
+      white-space: nowrap;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #ff5fa2, #ffb020);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .jeu-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-size: .82rem;
+      color: #b7aee0;
+      white-space: nowrap;
+    }
+
+    .stat strong {
+      font-size: 1rem;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 14px;
+      border: 0;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      color: #1a1038;
+      background: linear-gradient(135deg, #ffd166, #ffb020);
+      box-shadow: 0 8px 20px rgba(255, 176, 32, .35);
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s, filter .2s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 26px rgba(255, 176, 32, .45); }
+    .btn:active { transform: translateY(0) scale(.97); }
+
+    .plateau {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(7px, 1.5vw, 13px);
+      width: min(92vw, 58vh, 540px);
+    }
+
+    .carte-memory {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 0;
+      background: none;
+      perspective: 800px;
+      cursor: pointer;
+    }
+
+    .carte-memory .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: clamp(12px, 2.6vw, 20px);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s, box-shadow .3s;
+    }
+
+    .face-dos {
+      background: linear-gradient(135deg, #8b5cff, #ff5fa2);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .18), 0 10px 22px rgba(0, 0, 0, .35);
+      color: rgba(255, 255, 255, .9);
+      font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+      font-weight: 700;
+    }
+
+    .face-dos::after {
+      content: "✦";
+    }
+
+    .face-devant {
+      background: #fff7fb;
+      transform: rotateY(180deg);
+      font-size: clamp(1.7rem, 5.6vw, 3rem);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .3);
+      line-height: 1;
+    }
+
+    .carte-memory:hover:not(.retournee) .face-dos { transform: translateY(-3px); }
+
+    .carte-memory.retournee .face-dos { transform: rotateY(-180deg); }
+    .carte-memory.retournee .face-devant { transform: rotateY(0deg); }
+
+    .carte-memory.trouvee .face-devant {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      box-shadow: 0 0 0 3px #34d399, 0 10px 22px rgba(0, 0, 0, .3);
+    }
+
+    .carte-memory.trouvee { animation: pop .45s cubic-bezier(.2, .8, .2, 1); }
+    .carte-memory.secoue { animation: secouer .4s ease; }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.1) rotate(-2deg); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes secouer {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .carte-memory:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; border-radius: 18px; }
+
+    /* Fenêtre de victoire */
+    .victoire {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(10, 6, 28, .72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: apparaitre .25s ease;
+    }
+
+    .victoire[hidden] { display: none; }
+
+    @keyframes apparaitre { from { opacity: 0; } }
+
+    .victoire-boite {
+      width: min(360px, 100%);
+      padding: 30px 26px 26px;
+      text-align: center;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #271b5c, #180f40);
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+      animation: monter .4s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    @keyframes monter {
+      from { opacity: 0; transform: translateY(22px) scale(.95); }
+    }
+
+    .victoire-emoji { font-size: 3.4rem; line-height: 1; animation: sauter 1s ease-in-out infinite; }
+
+    @keyframes sauter {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    .victoire h2 { margin: 10px 0 6px; font-size: 2rem; }
+    .victoire p { margin: 0 0 20px; color: #cfc7f2; line-height: 1.5; }
+    .victoire p strong { color: #ffd166; font-size: 1.15rem; }
+    .victoire .btn { width: 100%; padding: 13px 20px; font-size: 1.05rem; border-radius: 16px; }
+
+    @media (max-height: 480px) {
+      .plateau { width: min(92vw, 52vh, 420px); }
+      .jeu-tete { width: min(92vw, 420px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="jeu-tete">
+    <h1>Méli <span>Memory</span></h1>
+    <div class="jeu-stats">
+      <div class="stat"><span>Coups</span><strong id="coups">0</strong></div>
+      <div class="stat"><span>Paires</span><strong id="paires">0 / 8</strong></div>
+      <button class="btn" id="recommencer" type="button">↻ Recommencer</button>
+    </div>
+  </header>
+
+  <main class="plateau" id="plateau" aria-label="Plateau de jeu"></main>
+
+  <div class="victoire" id="victoire" hidden>
+    <div class="victoire-boite" role="dialog" aria-modal="true" aria-labelledby="victoire-titre">
+      <div class="victoire-emoji" aria-hidden="true">🎉</div>
+      <h2 id="victoire-titre">Bravo !</h2>
+      <p>Tu as retrouvé toutes les paires en <strong id="coups-finaux">0</strong> coups.</p>
+      <button class="btn" id="rejouer" type="button">Rejouer</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var EMOJIS = ['🍓', '🐱', '🚀', '🌈', '🦄', '⭐', '🍕', '🎈'];
+      var plateau = document.getElementById('plateau');
+      var compteurCoups = document.getElementById('coups');
+      var compteurPaires = document.getElementById('paires');
+      var victoire = document.getElementById('victoire');
+      var coupsFinaux = document.getElementById('coups-finaux');
+
+      var premiere = null;
+      var deuxieme = null;
+      var verrou = false;
+      var coups = 0;
+      var paires = 0;
+      var minuteurVictoire = null;
+
+      function melanger(liste) {
+        for (var i = liste.length - 1; i > 0; i -= 1) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tampon = liste[i];
+          liste[i] = liste[j];
+          liste[j] = tampon;
+        }
+        return liste;
+      }
+
+      function majCompteurs() {
+        compteurCoups.textContent = String(coups);
+        compteurPaires.textContent = paires + ' / ' + EMOJIS.length;
+      }
+
+      function retourner(carte) {
+        if (verrou) return;
+        if (carte.classList.contains('retournee') || carte.classList.contains('trouvee')) return;
+
+        carte.classList.add('retournee');
+        carte.setAttribute('aria-label', 'Carte retournée : ' + carte.dataset.emoji);
+
+        if (!premiere) {
+          premiere = carte;
+          return;
+        }
+
+        deuxieme = carte;
+        coups += 1;
+        majCompteurs();
+        verrou = true;
+
+        if (premiere.dataset.emoji === deuxieme.dataset.emoji) {
+          var a = premiere;
+          var b = deuxieme;
+          window.setTimeout(function () {
+            a.classList.add('trouvee');
+            b.classList.add('trouvee');
+            paires += 1;
+            majCompteurs();
+            premiere = null;
+            deuxieme = null;
+            verrou = false;
+            if (paires === EMOJIS.length) gagner();
+          }, 420);
+        } else {
+          var c = premiere;
+          var d = deuxieme;
+          c.classList.add('secoue');
+          d.classList.add('secoue');
+          window.setTimeout(function () {
+            c.classList.remove('retournee', 'secoue');
+            d.classList.remove('retournee', 'secoue');
+            c.setAttribute('aria-label', 'Carte cachée');
+            d.setAttribute('aria-label', 'Carte cachée');
+            premiere = null;
+            deuxieme = null;
+            verrou = false;
+          }, 850);
+        }
+      }
+
+      function gagner() {
+        minuteurVictoire = window.setTimeout(function () {
+          coupsFinaux.textContent = String(coups);
+          victoire.hidden = false;
+          document.getElementById('rejouer').focus();
+        }, 550);
+      }
+
+      function nouvellePartie() {
+        window.clearTimeout(minuteurVictoire);
+        premiere = null;
+        deuxieme = null;
+        verrou = false;
+        coups = 0;
+        paires = 0;
+        victoire.hidden = true;
+        majCompteurs();
+
+        var paquet = melanger(EMOJIS.concat(EMOJIS));
+        plateau.innerHTML = '';
+
+        paquet.forEach(function (emoji, index) {
+          var bouton = document.createElement('button');
+          bouton.type = 'button';
+          bouton.className = 'carte-memory';
+          bouton.dataset.emoji = emoji;
+          bouton.setAttribute('aria-label', 'Carte cachée numéro ' + (index + 1));
+
+          var dos = document.createElement('span');
+          dos.className = 'face face-dos';
+          dos.setAttribute('aria-hidden', 'true');
+
+          var devant = document.createElement('span');
+          devant.className = 'face face-devant';
+          devant.setAttribute('aria-hidden', 'true');
+          devant.textContent = emoji;
+
+          bouton.appendChild(dos);
+          bouton.appendChild(devant);
+          bouton.addEventListener('click', function () { retourner(bouton); });
+          plateau.appendChild(bouton);
+        });
+      }
+
+      document.getElementById('recommencer').addEventListener('click', nouvellePartie);
+      document.getElementById('rejouer').addEventListener('click', nouvellePartie);
+
+      nouvellePartie();
+    })();
+  </script>
+</body>
+</html>

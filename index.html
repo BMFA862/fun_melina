@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MélinaFun — Le menu des jeux</title>
+  <meta name="description" content="Bienvenue sur MélinaFun : tous les jeux réunis au même endroit. Choisis ton jeu et amuse-toi !">
+  <meta name="theme-color" content="#120e2b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%238b5cff'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+   MélinaFun — Menu des jeux
+   ========================================================================== */
+
+:root {
+  --fond: #120e2b;
+  --texte: #f5f2ff;
+  --texte-doux: #b7aee0;
+  --verre: rgba(255, 255, 255, 0.06);
+  --bord: rgba(255, 255, 255, 0.12);
+  --rose: #ff5fa2;
+  --violet: #8b5cff;
+  --cyan: #2dd4f5;
+  --jaune: #ffd166;
+  --rayon: 26px;
+  --ombre: 0 18px 50px rgba(5, 2, 25, 0.55);
+  --police: "Fredoka", "Baloo 2", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --largeur: 1240px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--police);
+  color: var(--texte);
+  background: var(--fond);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+body.jeu-ouvert,
+body.modale-ouverte {
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img {
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+::selection {
+  background: rgba(255, 95, 162, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   Décor de fond
+   -------------------------------------------------------------------------- */
+
+.fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 700px at 12% -8%, rgba(139, 92, 255, 0.38), transparent 62%),
+    radial-gradient(900px 650px at 105% 4%, rgba(45, 212, 245, 0.16), transparent 60%),
+    radial-gradient(1000px 800px at 50% 118%, rgba(255, 95, 162, 0.24), transparent 62%),
+    linear-gradient(180deg, #120e2b 0%, #150f36 55%, #100c28 100%);
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  animation: flotter 18s ease-in-out infinite alternate;
+}
+
+.blob-1 {
+  width: 420px;
+  height: 420px;
+  background: #7c3aed;
+  top: -120px;
+  left: -100px;
+}
+
+.blob-2 {
+  width: 360px;
+  height: 360px;
+  background: #ff5fa2;
+  top: 30%;
+  right: -140px;
+  animation-delay: -6s;
+}
+
+.blob-3 {
+  width: 300px;
+  height: 300px;
+  background: #22d3ee;
+  bottom: -120px;
+  left: 20%;
+  animation-delay: -11s;
+  opacity: 0.3;
+}
+
+@keyframes flotter {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(30px, 40px, 0) scale(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   En-tête
+   -------------------------------------------------------------------------- */
+
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(18, 14, 43, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.entete-int {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.marque {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.4rem;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.marque-icone {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--rose), var(--violet));
+  box-shadow: 0 8px 22px rgba(255, 95, 162, 0.4);
+}
+
+.marque-icone svg {
+  width: 25px;
+  height: 25px;
+}
+
+.marque-texte span {
+  background: linear-gradient(90deg, #ffd166, #ff8fb8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.recherche {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 1 320px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--bord);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.recherche:focus-within {
+  border-color: rgba(255, 95, 162, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.recherche svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.7;
+}
+
+.recherche input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--texte);
+  font-family: inherit;
+  font-size: 0.98rem;
+}
+
+.recherche input::placeholder {
+  color: var(--texte-doux);
+}
+
+.recherche input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* --------------------------------------------------------------------------
+   Héros
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 52px 24px 22px;
+  text-align: center;
+}
+
+.hero-surtitre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.12);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  color: #ffe3a3;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.hero-titre {
+  margin: 0 auto 14px;
+  max-width: 840px;
+  font-size: clamp(2.1rem, 5.2vw, 3.9rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.hero-titre .degrade {
+  background: linear-gradient(90deg, #ff5fa2 0%, #ffb020 45%, #2dd4f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-texte {
+  margin: 0 auto 22px;
+  max-width: 600px;
+  color: var(--texte-doux);
+  font-size: clamp(1rem, 1.6vw, 1.12rem);
+  line-height: 1.6;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  font-size: 0.95rem;
+  color: #e4defc;
+}
+
+.stat-icone {
+  font-size: 1.05rem;
+}
+
+.etincelle {
+  position: absolute;
+  color: var(--jaune);
+  font-size: 1.5rem;
+  line-height: 1;
+  opacity: 0.85;
+  pointer-events: none;
+  animation: scintiller 4s ease-in-out infinite;
+  user-select: none;
+}
+
+.etincelle.e1 {
+  top: 34px;
+  left: 9%;
+  color: #ffd166;
+  font-size: 1.9rem;
+}
+
+.etincelle.e2 {
+  top: 110px;
+  right: 8%;
+  color: #2dd4f5;
+  font-size: 1.4rem;
+  animation-delay: -1.2s;
+}
+
+.etincelle.e3 {
+  bottom: 18px;
+  left: 17%;
+  color: #ff8fb8;
+  font-size: 1.2rem;
+  animation-delay: -2.3s;
+}
+
+.etincelle.e4 {
+  top: 30px;
+  right: 24%;
+  color: #c4b5fd;
+  font-size: 1.1rem;
+  animation-delay: -0.6s;
+}
+
+@keyframes scintiller {
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-9px) scale(1.18) rotate(12deg);
+    opacity: 0.45;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Catalogue
+   -------------------------------------------------------------------------- */
+
+.catalogue {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 8px 24px 56px;
+}
+
+.catalogue-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 16px 0 22px;
+}
+
+.catalogue-tete h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 600;
+}
+
+.compteur {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(255, 95, 162, 0.16);
+  color: #ffc2da;
+  border: 1px solid rgba(255, 95, 162, 0.35);
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filtre {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--verre);
+  color: #ded7fb;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 0.2s, transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.filtre:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.filtre.actif {
+  background: linear-gradient(135deg, var(--rose), var(--violet));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(255, 95, 162, 0.35);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 26px;
+}
+
+/* --------------------------------------------------------------------------
+   Cartes de jeu
+   -------------------------------------------------------------------------- */
+
+.carte {
+  position: relative;
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  border: 1px solid var(--bord);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(4, 2, 20, 0.35);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+  animation: carteEntree 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+@keyframes carteEntree {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.carte:hover,
+.carte:focus-within {
+  transform: translateY(-6px);
+  border-color: rgba(var(--accent-rgb), 0.65);
+  box-shadow: 0 22px 55px rgba(var(--accent-rgb), 0.3), 0 12px 30px rgba(4, 2, 20, 0.5);
+}
+
+.carte-bouton {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.carte-bouton:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--rayon);
+}
+
+.carte-visuel {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.85), rgba(var(--accent-rgb), 0.3) 55%, #1b1245);
+}
+
+.carte-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.carte:hover .carte-image {
+  transform: scale(1.07);
+}
+
+.carte-voile {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 8, 32, 0.08) 0%, rgba(12, 8, 32, 0.18) 45%, rgba(12, 8, 32, 0.82) 100%);
+}
+
+.carte-logo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px 26px 30px;
+}
+
+.carte-logo-img {
+  max-width: 62%;
+  max-height: 74%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.carte:hover .carte-logo-img {
+  transform: scale(1.08) rotate(-2deg);
+}
+
+.carte-initiale {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 28px;
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: #120e2b;
+  background: linear-gradient(135deg, #ffffff 0%, rgb(var(--accent-rgb, 139, 92, 255)) 100%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+}
+
+.carte-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--accent-texte, #150f33);
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.carte-info {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 10, 40, 0.5);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: background 0.2s, color 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+.carte-info:hover {
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+  color: var(--accent-texte, #150f33);
+  border-color: transparent;
+  transform: scale(1.08);
+}
+
+.carte-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 18px 18px;
+}
+
+.carte-titre {
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.carte-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+
+.carte-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.carte-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--accent-texte, #150f33);
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.3);
+  transition: gap 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.carte:hover .carte-action {
+  gap: 12px;
+  box-shadow: 0 12px 26px rgba(var(--accent-rgb), 0.5);
+}
+
+.carte-action svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.carte-age {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Chargement
+   -------------------------------------------------------------------------- */
+
+.chargement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 46px 20px 50px;
+  color: var(--texte-doux);
+  font-size: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   État vide / erreurs
+   -------------------------------------------------------------------------- */
+
+.vide {
+  padding: 44px 24px 50px;
+  text-align: center;
+  border-radius: 30px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.vide-icone {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 3rem;
+}
+
+.vide h3 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.vide p {
+  margin: 0 auto 16px;
+  max-width: 580px;
+  color: var(--texte-doux);
+  line-height: 1.6;
+}
+
+.vide strong {
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.vide-code {
+  margin: 14px auto 0;
+  max-width: 640px;
+  padding: 18px 20px;
+  text-align: left;
+  border-radius: 18px;
+  background: rgba(8, 5, 24, 0.75);
+  border: 1px solid var(--bord);
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: #d9d2ff;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.vide-code code {
+  font-family: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Pied de page
+   -------------------------------------------------------------------------- */
+
+.pied {
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 26px 24px 40px;
+  text-align: center;
+  color: var(--texte-doux);
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Lecteur de jeu (plein écran)
+   -------------------------------------------------------------------------- */
+
+.lecteur {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #0b0820;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.lecteur.ouvert {
+  opacity: 1;
+}
+
+.lecteur-barre {
+  flex: none;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: rgba(20, 15, 48, 0.96);
+  border-bottom: 1px solid rgba(var(--accent-rgb, 139, 92, 255), 0.45);
+}
+
+.btn-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--texte);
+  font-weight: 500;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.btn-retour:hover {
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+  color: var(--accent-texte, #150f33);
+  border-color: transparent;
+  transform: translateX(-2px);
+}
+
+.btn-retour svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lecteur-titre {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.lecteur-titre img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.lecteur-titre .mono {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-weight: 700;
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+  color: var(--accent-texte, #150f33);
+}
+
+.lecteur-titre .carte-initiale {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 1rem;
+}
+
+.lecteur-titre .nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lecteur-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icone {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--bord);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--texte);
+  text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-icone:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.btn-icone svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lecteur-cadre {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #0b0820;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lecteur-cadre.pret {
+  opacity: 1;
+}
+
+.lecteur-charge {
+  position: absolute;
+  inset: 60px 0 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.chargeur {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--rose);
+  animation: tourner 0.8s linear infinite;
+}
+
+@keyframes tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fenêtre de présentation
+   -------------------------------------------------------------------------- */
+
+.modale {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.modale-fond {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 5, 22, 0.74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: apparaitre 0.25s ease both;
+}
+
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+  }
+}
+
+.modale-boite {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: min(92vh, 700px);
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  border-radius: 30px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #241a56, #170f3d);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  animation: monter 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+  }
+}
+
+.modale-fermer {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 8, 34, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  transition: background 0.2s, transform 0.25s, border-color 0.2s;
+}
+
+.modale-fermer:hover {
+  background: var(--rose);
+  border-color: transparent;
+  transform: rotate(90deg);
+}
+
+.modale-fermer svg {
+  width: 18px;
+  height: 18px;
+}
+
+.modale-visuel {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.9), rgba(var(--accent-rgb), 0.35) 55%, #1a1140);
+}
+
+.modale-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modale-voile {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 8, 32, 0.05) 0%, rgba(12, 8, 32, 0.32) 55%, rgba(12, 8, 32, 0.85) 100%);
+}
+
+.modale-logo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 36px;
+}
+
+.modale-logo img {
+  max-width: 72%;
+  max-height: 72%;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
+  animation: flotterLogo 5s ease-in-out infinite alternate;
+}
+
+.modale-logo .carte-initiale {
+  width: 112px;
+  height: 112px;
+  border-radius: 34px;
+  font-size: 3rem;
+}
+
+@keyframes flotterLogo {
+  from {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(6px) rotate(1.5deg);
+  }
+}
+
+.modale-contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 30px 30px 28px;
+  overflow-y: auto;
+}
+
+.modale-badge {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent-texte, #150f33);
+  background: rgb(var(--accent-rgb, 139, 92, 255));
+}
+
+.modale-contenu h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.modale-desc {
+  margin: 0;
+  color: #cfc7f2;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+
+.modale-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+
+.modale-meta div {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--bord);
+}
+
+.modale-meta dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--texte-doux);
+}
+
+.modale-meta dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.modale-actions {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.btn-jouer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 24px;
+  border: 0;
+  border-radius: 18px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-texte, #150f33);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb, 139, 92, 255)), rgba(var(--accent-rgb, 139, 92, 255), 0.75));
+  box-shadow: 0 14px 34px rgba(var(--accent-rgb, 139, 92, 255), 0.4);
+  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+
+.btn-jouer:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 18px 40px rgba(var(--accent-rgb, 139, 92, 255), 0.55);
+}
+
+.btn-jouer svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   Adaptations mobiles
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 820px) {
+  .etincelle.e4,
+  .etincelle.e3 {
+    display: none;
+  }
+
+  .modale-boite {
+    grid-template-columns: 1fr;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .modale-visuel {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .modale-contenu {
+    padding: 22px 22px 24px;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 620px) {
+  .entete-int {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .marque {
+    font-size: 1.2rem;
+    gap: 8px;
+  }
+
+  .marque-icone {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .recherche {
+    flex: 1 1 140px;
+    padding: 8px 12px;
+  }
+
+  .hero {
+    padding: 38px 16px 14px;
+  }
+
+  .etincelle {
+    display: none;
+  }
+
+  .catalogue {
+    padding: 6px 16px 44px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+  }
+
+  .lecteur-barre {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .btn-retour {
+    padding: 9px 14px 9px 11px;
+  }
+
+  .lecteur-actions .btn-icone:first-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Décor de fond -->
+  <div class="fond" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- En-tête -->
+  <header class="entete">
+    <div class="entete-int">
+      <a class="marque" href="./" aria-label="MélinaFun — retour à l'accueil">
+        <span class="marque-icone" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/>
+            <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
+          </svg>
+        </span>
+        <span class="marque-texte">Mélina<span>Fun</span></span>
+      </a>
+
+      <label class="recherche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="recherche" placeholder="Rechercher un jeu…" autocomplete="off" aria-label="Rechercher un jeu">
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <!-- Présentation -->
+    <section class="hero">
+      <span class="etincelle e1" aria-hidden="true">✦</span>
+      <span class="etincelle e2" aria-hidden="true">✦</span>
+      <span class="etincelle e3" aria-hidden="true">✦</span>
+      <span class="etincelle e4" aria-hidden="true">✦</span>
+
+      <p class="hero-surtitre">✦ Bienvenue dans ton terrain de jeu</p>
+      <h1 class="hero-titre">Choisis ton jeu,<br><span class="degrade">et amuse-toi&nbsp;!</span></h1>
+      <p class="hero-texte">Tous les jeux de MélinaFun réunis au même endroit. Clique sur une carte pour lancer le jeu, ou sur le petit <strong>i</strong> pour découvrir sa présentation.</p>
+
+      <div class="hero-stats" id="stats" hidden>
+        <span class="stat"><span class="stat-icone" aria-hidden="true">🎮</span><span id="stat-jeux">0 jeu disponible</span></span>
+        <span class="stat"><span class="stat-icone" aria-hidden="true">✨</span>Clique sur une carte pour jouer</span>
+      </div>
+    </section>
+
+    <!-- Catalogue des jeux -->
+    <section class="catalogue" aria-labelledby="titre-liste">
+      <div class="catalogue-tete">
+        <h2 id="titre-liste" hidden>Tous les jeux</h2>
+        <div class="filtres" id="filtres" role="group" aria-label="Filtrer par catégorie" hidden></div>
+      </div>
+
+      <div class="chargement" id="chargement" hidden>
+        <span class="chargeur" aria-hidden="true"></span>
+        <span>Chargement des jeux…</span>
+      </div>
+
+      <div class="grille" id="grille" aria-live="polite"></div>
+
+      <!-- Affiché quand jeux.json est vide -->
+      <div class="vide" id="vide" hidden>
+        <span class="vide-icone" aria-hidden="true">🎁</span>
+        <h3>Aucun jeu pour le moment</h3>
+        <p>Pour ajouter un jeu : dépose son dossier dans <strong>jeux/</strong> (avec sa page <strong>index.html</strong> et son image), puis ajoute-le dans le fichier <strong>jeux.json</strong> :</p>
+        <pre class="vide-code">{
+  "jeux": [
+    {
+      "nom": "Mon super jeu",
+      "image": "jeux/mon-super-jeu/image.png",
+      "lien": "jeux/mon-super-jeu/index.html",
+      "description": "Une courte phrase pour donner envie de jouer."
+    }
+  ]
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    MélinaFun · Le menu des jeux · <span id="annee"></span>
+  </footer>
+
+  <!-- Fenêtre de présentation d'un jeu -->
+  <div class="modale" id="modale" hidden>
+    <div class="modale-fond" id="modale-fond"></div>
+    <div class="modale-boite" role="dialog" aria-modal="true" aria-labelledby="modale-titre">
+      <button type="button" class="modale-fermer" id="modale-fermer" aria-label="Fermer la présentation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="modale-visuel" id="modale-visuel"></div>
+      <div class="modale-contenu" id="modale-contenu"></div>
+    </div>
+  </div>
+
+  <!-- Lecteur de jeu plein écran -->
+  <div class="lecteur" id="lecteur" hidden role="dialog" aria-label="Jeu en cours">
+    <div class="lecteur-barre" id="lecteur-barre">
+      <button type="button" class="btn-retour" id="btn-retour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Menu
+      </button>
+      <div class="lecteur-titre">
+        <span id="lecteur-logo"></span>
+        <span class="nom" id="lecteur-titre-texte"></span>
+      </div>
+      <div class="lecteur-actions">
+        <button type="button" class="btn-icone" id="btn-plein-ecran" title="Plein écran" aria-label="Plein écran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+          </svg>
+        </button>
+        <a class="btn-icone" id="lecteur-onglet" href="#" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet" aria-label="Ouvrir dans un nouvel onglet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    <iframe class="lecteur-cadre" id="lecteur-cadre" title="Jeu en cours" allow="fullscreen; autoplay; gamepad; clipboard-write"></iframe>
+    <div class="lecteur-charge" id="lecteur-charge" hidden><span class="chargeur" aria-hidden="true"></span></div>
+  </div>
+
+  <script>
+/* ==========================================================================
+   MélinaFun — Menu des jeux
+   La page lit simplement le fichier jeux.json placé à côté d'elle
+   (nom, image, lien, description) et affiche une carte par jeu.
+   Elle ne modifie jamais aucun fichier.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /*  Réglages                                                           */
+  /* ------------------------------------------------------------------ */
+
+  const CHEMIN_JSON = './jeux.json'; // le fichier de configuration, à la racine du site
+  const DOSSIER_JEUX = 'jeux/'; // dossier qui contient les dossiers de jeux
+
+  const PALETTE = ['#ff5fa2', '#8b5cff', '#2dd4f5', '#ffb020', '#34d399', '#fb7185', '#f59e0b', '#a78bfa'];
+
+  // Noms de champs acceptés dans jeux.json (le premier de chaque liste est le nom conseillé).
+  const CHAMPS = {
+    nom: ['nom', 'titre', 'title', 'name'],
+    image: ['image', 'photo', 'illustration', 'affiche', 'cover', 'couverture', 'apercu', 'aperçu', 'vignette', 'miniature'],
+    logo: ['logo', 'icone', 'icon'],
+    lien: ['lien', 'url', 'link', 'fichier', 'file', 'page', 'html'],
+    description: ['description', 'desc', 'texte', 'resume', 'résumé', 'about'],
+    couleur: ['couleur', 'color', 'accent'],
+    categorie: ['categorie', 'catégorie', 'category', 'genre', 'type'],
+    age: ['age', 'âge', 'public'],
+    joueurs: ['joueurs', 'players'],
+    auteur: ['auteur', 'author'],
+    ordre: ['ordre', 'order'],
+    masquer: ['masquer', 'hidden', 'cache', 'caché'],
+    tags: ['tags', 'motscles'],
+  };
+
+  /* ------------------------------------------------------------------ */
+  /*  Raccourcis DOM                                                     */
+  /* ------------------------------------------------------------------ */
+
+  const $ = (selecteur, racine) => (racine || document).querySelector(selecteur);
+
+  const grille = $('#grille');
+  const filtres = $('#filtres');
+  const recherche = $('#recherche');
+  const vide = $('#vide');
+  const chargement = $('#chargement');
+  const titreListe = $('#titre-liste');
+  const statJeux = $('#stat-jeux');
+  const stats = $('#stats');
+
+  const lecteur = $('#lecteur');
+  const lecteurBarre = $('#lecteur-barre');
+  const lecteurLogo = $('#lecteur-logo');
+  const lecteurNom = $('#lecteur-titre-texte');
+  const lecteurCadre = $('#lecteur-cadre');
+  const lecteurCharge = $('#lecteur-charge');
+  const lecteurOnglet = $('#lecteur-onglet');
+  const btnRetour = $('#btn-retour');
+  const btnPleinEcran = $('#btn-plein-ecran');
+
+  const modale = $('#modale');
+  const modaleFond = $('#modale-fond');
+  const modaleFermer = $('#modale-fermer');
+  const modaleVisuel = $('#modale-visuel');
+  const modaleContenu = $('#modale-contenu');
+
+  const contenuVideInitial = vide.innerHTML;
+
+  const ICONE_PLAY =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.2-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z"/></svg>';
+
+  /* ------------------------------------------------------------------ */
+  /*  État                                                               */
+  /* ------------------------------------------------------------------ */
+
+  const etat = {
+    jeux: [],
+    categorie: 'Tout',
+    recherche: '',
+  };
+
+  let jeuCourant = null;
+
+  /* ------------------------------------------------------------------ */
+  /*  Petits utilitaires                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function echapper(texte) {
+    return String(texte === undefined || texte === null ? '' : texte).replace(/[&<>"']/g, (caractere) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[caractere]));
+  }
+
+  function sansAccents(texte) {
+    return String(texte || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  }
+
+  function hexVersRgb(hex) {
+    let valeur = String(hex || '').trim().replace('#', '');
+    if (valeur.length === 3) valeur = valeur.split('').map((c) => c + c).join('');
+    if (!/^[0-9a-f]{6}$/i.test(valeur)) return '139, 92, 255';
+    const nombre = parseInt(valeur, 16);
+    return `${(nombre >> 16) & 255}, ${(nombre >> 8) & 255}, ${nombre & 255}`;
+  }
+
+  function texteLisible(hex) {
+    let valeur = String(hex || '').trim().replace('#', '');
+    if (valeur.length === 3) valeur = valeur.split('').map((c) => c + c).join('');
+    if (!/^[0-9a-f]{6}$/i.test(valeur)) return '#ffffff';
+    const nombre = parseInt(valeur, 16);
+    const r = (nombre >> 16) & 255;
+    const v = (nombre >> 8) & 255;
+    const b = nombre & 255;
+    // Luminance perçue (formule YIQ) : on choisit un texte foncé ou clair.
+    return (r * 299 + v * 587 + b * 114) / 1000 > 150 ? '#160f33' : '#ffffff';
+  }
+
+  function couleurValide(valeur) {
+    return typeof valeur === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(valeur.trim());
+  }
+
+  function couleurParDefaut(nom) {
+    let hash = 0;
+    for (let i = 0; i < nom.length; i += 1) hash = (hash * 31 + nom.charCodeAt(i)) >>> 0;
+    return PALETTE[hash % PALETTE.length];
+  }
+
+  function champ(entree, cle) {
+    for (const alias of CHAMPS[cle]) {
+      const valeur = entree[alias];
+      if (valeur === undefined || valeur === null) continue;
+      if (typeof valeur === 'string' && valeur.trim() === '') continue;
+      return typeof valeur === 'string' ? valeur.trim() : valeur;
+    }
+    return undefined;
+  }
+
+  function versTexte(valeur) {
+    if (valeur === undefined || valeur === null) return '';
+    if (Array.isArray(valeur)) return valeur.map((v) => String(v)).join(', ');
+    return String(valeur).trim();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Lecture de jeux.json                                               */
+  /* ------------------------------------------------------------------ */
+
+  function estAdresseExterne(valeur) {
+    return /^(https?:)?\/\//i.test(String(valeur || '').trim());
+  }
+
+  /**
+   * Transforme un lien du JSON en chemin utilisable depuis la page d'accueil.
+   *  - adresse https://…  ou  data:…  → inchangée
+   *  - ./…  ../…  /…                 → inchangée
+   *  - jeux/…                         → inchangée
+   *  - mon-jeu/index.html             → jeux/mon-jeu/index.html (le dossier jeux/ est ajouté)
+   */
+  function resoudreChemin(valeur) {
+    const texte = String(valeur || '').trim();
+    if (!texte) return '';
+    if (estAdresseExterne(texte) || /^data:/i.test(texte)) return texte;
+    if (texte.startsWith('/') || texte.startsWith('./') || texte.startsWith('../')) return texte;
+    if (texte === 'jeux' || texte.startsWith(DOSSIER_JEUX)) return texte;
+    return DOSSIER_JEUX + texte.replace(/^\/+/, '');
+  }
+
+  /** Transforme une entrée de jeux.json en fiche de jeu (ou null si inutilisable). */
+  function normaliserJeu(entree, index) {
+    if (!entree || typeof entree !== 'object' || Array.isArray(entree)) return null;
+
+    const titre = versTexte(champ(entree, 'nom')) || `Jeu ${index + 1}`;
+    const lienBrut = versTexte(champ(entree, 'lien'));
+    if (!lienBrut) return null;
+
+    const externe = estAdresseExterne(lienBrut);
+    const url = externe ? lienBrut : resoudreChemin(lienBrut);
+
+    const imageBrute = versTexte(champ(entree, 'image'));
+    const logoBrut = versTexte(champ(entree, 'logo'));
+    const tagsBruts = champ(entree, 'tags');
+    const tags = Array.isArray(tagsBruts)
+      ? tagsBruts.map((t) => String(t).trim()).filter(Boolean)
+      : versTexte(tagsBruts).split(',').map((t) => t.trim()).filter(Boolean);
+    const ordreBrut = Number(champ(entree, 'ordre'));
+
+    return {
+      id: url,
+      titre,
+      description: versTexte(champ(entree, 'description')),
+      image: imageBrute ? resoudreChemin(imageBrute) : '',
+      logo: logoBrut ? resoudreChemin(logoBrut) : '',
+      couleur: couleurValide(champ(entree, 'couleur')) ? String(champ(entree, 'couleur')).trim() : couleurParDefaut(titre),
+      categorie: versTexte(champ(entree, 'categorie')) || 'Jeux',
+      age: versTexte(champ(entree, 'age')),
+      joueurs: versTexte(champ(entree, 'joueurs')),
+      auteur: versTexte(champ(entree, 'auteur')),
+      tags,
+      url,
+      externe,
+      ordre: Number.isFinite(ordreBrut) ? ordreBrut : 100,
+      masquer: champ(entree, 'masquer') === true,
+    };
+  }
+
+  /** Lit jeux.json et renvoie la liste brute des jeux. */
+  async function chargerJeux() {
+    let reponse;
+    try {
+      reponse = await fetch(CHEMIN_JSON, { cache: 'no-store' });
+    } catch (erreur) {
+      throw { type: 'reseau' };
+    }
+    if (!reponse.ok) throw { type: 'http', status: reponse.status };
+
+    let donnees;
+    try {
+      donnees = await reponse.json();
+    } catch (erreur) {
+      throw { type: 'syntaxe' };
+    }
+
+    // Formats acceptés : { "jeux": [ … ] }  ou directement  [ … ]
+    const liste = Array.isArray(donnees) ? donnees : donnees && Array.isArray(donnees.jeux) ? donnees.jeux : null;
+    if (!liste) throw { type: 'format' };
+    return liste;
+  }
+
+  function messageErreur(erreur) {
+    const type = erreur && erreur.type;
+    if (type === 'syntaxe') {
+      return 'Le fichier jeux.json contient une erreur de syntaxe. Vérifie les guillemets, les virgules (pas de virgule en trop avant une accolade) et les crochets.';
+    }
+    if (type === 'http' && erreur.status === 404) {
+      return 'Le fichier jeux.json est introuvable : il doit se trouver à côté de index.html, à la racine du site.';
+    }
+    if (type === 'http') {
+      return `Le fichier jeux.json n'a pas pu être chargé (erreur ${echapper(erreur.status)}).`;
+    }
+    if (type === 'format') {
+      return 'Le fichier jeux.json doit contenir un objet { "jeux": [ … ] } ou directement une liste [ … ].';
+    }
+    return 'Impossible de lire jeux.json. Si tu as ouvert index.html en double-clic sur ton ordinateur, le navigateur bloque la lecture du fichier : regarde le site en ligne sur GitHub Pages.';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Affichage : chargement et états                                    */
+  /* ------------------------------------------------------------------ */
+
+  function afficherChargement(actif) {
+    chargement.hidden = !actif;
+    if (actif) masquerVide();
+  }
+
+  function afficherVide(type, message) {
+    if (type === 'aucun') {
+      vide.innerHTML = contenuVideInitial;
+    } else if (type === 'recherche') {
+      vide.innerHTML =
+        '<span class="vide-icone" aria-hidden="true">🔍</span>' +
+        '<h3>Aucun jeu trouvé</h3>' +
+        '<p>Essaie un autre mot ou choisis une autre catégorie.</p>';
+    } else {
+      vide.innerHTML =
+        '<span class="vide-icone" aria-hidden="true">⚠️</span>' +
+        '<h3>Impossible de lire jeux.json</h3>' +
+        '<p>' + echapper(message || messageErreur(null)) + '</p>';
+    }
+    vide.hidden = false;
+  }
+
+  function masquerVide() {
+    vide.hidden = true;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Affichage : filtres, grille, cartes                                */
+  /* ------------------------------------------------------------------ */
+
+  function majStatistiques() {
+    const total = etat.jeux.length;
+    if (!total) {
+      stats.hidden = true;
+      return;
+    }
+    stats.hidden = false;
+    statJeux.textContent = total === 1 ? '1 jeu disponible' : `${total} jeux disponibles`;
+  }
+
+  function construireFiltres() {
+    const categories = ['Tout'];
+    for (const jeu of etat.jeux) {
+      if (!categories.includes(jeu.categorie)) categories.push(jeu.categorie);
+    }
+    etat.categorie = 'Tout';
+    filtres.innerHTML = categories
+      .map(
+        (categorie) =>
+          `<button type="button" class="filtre actif" data-categorie="${echapper(categorie)}" aria-pressed="true">${echapper(categorie)}</button>`
+      )
+      .join('');
+    // Masqué s'il n'y a qu'une seule catégorie (les filtres ne serviraient à rien).
+    filtres.hidden = categories.length <= 2;
+  }
+
+  function jeuxAffiches() {
+    const requete = sansAccents(etat.recherche.trim());
+    return etat.jeux.filter((jeu) => {
+      if (etat.categorie !== 'Tout' && jeu.categorie !== etat.categorie) return false;
+      if (!requete) return true;
+      const contenu = sansAccents([jeu.titre, jeu.description, jeu.categorie, jeu.joueurs, jeu.age, jeu.tags.join(' ')].join(' '));
+      return contenu.includes(requete);
+    });
+  }
+
+  function carteHtml(jeu, index) {
+    const rgb = hexVersRgb(jeu.couleur);
+    const texte = texteLisible(jeu.couleur);
+    const initiale = echapper(jeu.titre.trim().charAt(0).toUpperCase() || '?');
+    const style = `--accent:${echapper(jeu.couleur)};--accent-rgb:${rgb};--accent-texte:${texte};--i:${index}`;
+
+    const image = jeu.image
+      ? `<img class="carte-image" src="${echapper(jeu.image)}" alt="" loading="lazy">`
+      : '';
+
+    // Par-dessus l'image : le logo s'il est fourni, sinon la lettre initiale seulement s'il n'y a pas d'image.
+    let surimpression = '';
+    if (jeu.logo) {
+      surimpression = `<img class="carte-logo-img" src="${echapper(jeu.logo)}" alt="Logo ${echapper(jeu.titre)}" loading="lazy" data-initiale="${initiale}">`;
+    } else if (!jeu.image) {
+      surimpression = `<span class="carte-initiale" aria-hidden="true">${initiale}</span>`;
+    }
+
+    const age = jeu.age ? `<span class="carte-age">${echapper(jeu.age)}</span>` : '';
+
+    return `
+      <article class="carte" style="${style}" data-id="${echapper(jeu.id)}">
+        <button type="button" class="carte-bouton" aria-label="Jouer à ${echapper(jeu.titre)}">
+          <span class="carte-visuel">
+            ${image}
+            <span class="carte-voile"></span>
+            ${surimpression ? `<span class="carte-logo">${surimpression}</span>` : ''}
+            <span class="carte-badge">${echapper(jeu.categorie)}</span>
+          </span>
+          <span class="carte-corps">
+            <span class="carte-titre">${echapper(jeu.titre)}</span>
+            <span class="carte-desc">${echapper(jeu.description || 'Clique pour jouer !')}</span>
+            <span class="carte-pied">
+              <span class="carte-action">${ICONE_PLAY} Jouer</span>
+              ${age}
+            </span>
+          </span>
+        </button>
+        <button type="button" class="carte-info" aria-label="Voir la présentation de ${echapper(jeu.titre)}" title="Présentation">i</button>
+      </article>`;
+  }
+
+  /** Remplace les images cassées par un visuel de secours. */
+  function surveillerImages(racine) {
+    racine.querySelectorAll('.carte-logo-img, .modale-logo img, .lecteur-titre img').forEach((img) => {
+      const remplacer = () => {
+        if (img.dataset.remplacee) return;
+        img.dataset.remplacee = '1';
+        const initiale = img.dataset.initiale || (img.alt || '?').replace(/^Logo\s+/i, '').charAt(0).toUpperCase() || '?';
+        const span = document.createElement('span');
+        span.className = 'carte-initiale';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = initiale;
+        img.replaceWith(span);
+      };
+      img.addEventListener('error', remplacer);
+      if (img.complete && img.naturalWidth === 0) remplacer();
+    });
+
+    racine.querySelectorAll('.carte-image, .modale-image').forEach((img) => {
+      const retirer = () => img.remove();
+      img.addEventListener('error', retirer);
+      if (img.complete && img.naturalWidth === 0) retirer();
+    });
+  }
+
+  function afficherJeux() {
+    const liste = jeuxAffiches();
+
+    titreListe.hidden = false;
+    titreListe.innerHTML =
+      (etat.categorie === 'Tout' ? 'Tous les jeux' : echapper(etat.categorie)) +
+      ` <span class="compteur">${liste.length}</span>`;
+
+    if (liste.length === 0) {
+      grille.innerHTML = '';
+      afficherVide('recherche');
+      return;
+    }
+
+    masquerVide();
+    grille.innerHTML = liste.map(carteHtml).join('');
+    brancherCartes();
+    surveillerImages(grille);
+  }
+
+  function brancherCartes() {
+    grille.querySelectorAll('.carte').forEach((carte) => {
+      const jeu = etat.jeux.find((j) => j.id === carte.dataset.id);
+      if (!jeu) return;
+
+      carte.querySelector('.carte-bouton').addEventListener('click', (evenement) => {
+        // Ctrl / Cmd / clic molette : ouverture dans un nouvel onglet
+        if (evenement.ctrlKey || evenement.metaKey || evenement.shiftKey || evenement.button === 1) {
+          window.open(jeu.url, '_blank', 'noopener');
+          return;
+        }
+        lancerJeu(jeu);
+      });
+
+      carte.querySelector('.carte-info').addEventListener('click', () => ouvrirPresentation(jeu));
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Lancement d'un jeu (lecteur plein écran)                           */
+  /* ------------------------------------------------------------------ */
+
+  function lancerJeu(jeu, options) {
+    const opts = options || {};
+
+    if (jeu.externe) {
+      window.open(jeu.url, '_blank', 'noopener');
+      return;
+    }
+
+    jeuCourant = jeu;
+
+    lecteurBarre.style.setProperty('--accent', jeu.couleur);
+    lecteurBarre.style.setProperty('--accent-rgb', hexVersRgb(jeu.couleur));
+    lecteurBarre.style.setProperty('--accent-texte', texteLisible(jeu.couleur));
+
+    lecteurNom.textContent = jeu.titre;
+    lecteurLogo.innerHTML = jeu.logo
+      ? `<img src="${echapper(jeu.logo)}" alt="" data-initiale="${echapper(jeu.titre.charAt(0).toUpperCase())}">`
+      : jeu.image
+        ? `<img src="${echapper(jeu.image)}" alt="" data-initiale="${echapper(jeu.titre.charAt(0).toUpperCase())}">`
+        : `<span class="mono" aria-hidden="true">${echapper(jeu.titre.charAt(0).toUpperCase() || '?')}</span>`;
+    surveillerImages(lecteurLogo);
+
+    lecteurOnglet.href = jeu.url;
+    lecteurCharge.hidden = false;
+    lecteurCadre.classList.remove('pret');
+    lecteurCadre.src = jeu.url;
+
+    lecteur.hidden = false;
+    document.body.classList.add('jeu-ouvert');
+    // Double rAF pour que la transition d'opacité se déclenche à coup sûr.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => lecteur.classList.add('ouvert'));
+    });
+
+    if (!opts.sansUrl) {
+      try {
+        history.pushState({ jeu: jeu.id }, '', '#jeu/' + encodeURIComponent(jeu.id));
+      } catch (erreur) {
+        /* file:// : l'historique n'est pas modifiable, ce n'est pas grave */
+      }
+    }
+
+    window.setTimeout(() => btnRetour.focus({ preventScroll: true }), 60);
+  }
+
+  function fermerJeu(options) {
+    const opts = options || {};
+    if (lecteur.hidden) return;
+
+    jeuCourant = null;
+    lecteur.classList.remove('ouvert');
+    document.body.classList.remove('jeu-ouvert');
+
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+
+    window.setTimeout(() => {
+      if (jeuCourant) return; // un autre jeu a été relancé entre-temps
+      lecteur.hidden = true;
+      lecteurCadre.src = 'about:blank';
+      lecteurCadre.classList.remove('pret');
+      lecteurCharge.hidden = true;
+    }, 280);
+
+    if (!opts.sansUrl) {
+      try {
+        history.pushState({}, '', location.pathname + location.search);
+      } catch (erreur) {
+        /* rien à faire */
+      }
+    }
+  }
+
+  lecteurCadre.addEventListener('load', () => {
+    if (lecteur.hidden || !jeuCourant) return;
+    if (lecteurCadre.src === 'about:blank') return;
+    lecteurCharge.hidden = true;
+    lecteurCadre.classList.add('pret');
+    try {
+      lecteurCadre.focus();
+    } catch (erreur) {
+      /* le focus n'est pas indispensable */
+    }
+  });
+
+  btnRetour.addEventListener('click', () => fermerJeu());
+
+  btnPleinEcran.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else if (lecteur.requestFullscreen) {
+      lecteur.requestFullscreen().catch(() => {});
+    }
+  });
+
+  function idDepuisHash() {
+    const hash = location.hash || '';
+    if (!hash.startsWith('#jeu/')) return '';
+    try {
+      return decodeURIComponent(hash.slice(5));
+    } catch (erreur) {
+      return '';
+    }
+  }
+
+  function ouvrirDepuisHash() {
+    const id = idDepuisHash();
+    if (!id) return false;
+    const jeu = etat.jeux.find((j) => j.id === id);
+    if (!jeu) return false;
+    lancerJeu(jeu, { sansUrl: true });
+    return true;
+  }
+
+  window.addEventListener('popstate', () => {
+    if (idDepuisHash()) {
+      ouvrirDepuisHash();
+    } else {
+      fermerJeu({ sansUrl: true });
+      fermerPresentation({ sansFocus: true, sansUrl: true });
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Fenêtre de présentation                                            */
+  /* ------------------------------------------------------------------ */
+
+  function metaHtml(jeu) {
+    const elements = [];
+    if (jeu.age) elements.push(['Âge', jeu.age]);
+    if (jeu.joueurs) elements.push(['Joueurs', jeu.joueurs]);
+    if (jeu.auteur) elements.push(['Créé par', jeu.auteur]);
+    if (elements.length === 0) return '';
+    return (
+      '<dl class="modale-meta">' +
+      elements.map(([cle, valeur]) => `<div><dt>${cle}</dt><dd>${echapper(valeur)}</dd></div>`).join('') +
+      '</dl>'
+    );
+  }
+
+  function ouvrirPresentation(jeu) {
+    const rgb = hexVersRgb(jeu.couleur);
+    const texte = texteLisible(jeu.couleur);
+    modale.style.setProperty('--accent', jeu.couleur);
+    modale.style.setProperty('--accent-rgb', rgb);
+    modale.style.setProperty('--accent-texte', texte);
+
+    const initiale = echapper(jeu.titre.charAt(0).toUpperCase() || '?');
+    modaleVisuel.innerHTML =
+      (jeu.image ? `<img class="modale-image" src="${echapper(jeu.image)}" alt="Présentation de ${echapper(jeu.titre)}">` : '') +
+      '<span class="modale-voile"></span>' +
+      '<div class="modale-logo">' +
+      (jeu.logo
+        ? `<img src="${echapper(jeu.logo)}" alt="Logo ${echapper(jeu.titre)}" data-initiale="${initiale}">`
+        : jeu.image
+          ? ''
+          : `<span class="carte-initiale" aria-hidden="true">${initiale}</span>`) +
+      '</div>';
+
+    modaleContenu.innerHTML =
+      `<span class="modale-badge">${echapper(jeu.categorie)}</span>` +
+      `<h2 id="modale-titre">${echapper(jeu.titre)}</h2>` +
+      `<p class="modale-desc">${echapper(jeu.description || 'Un jeu à découvrir sur MélinaFun !')}</p>` +
+      metaHtml(jeu) +
+      '<div class="modale-actions">' +
+      `<button type="button" class="btn-jouer" id="modale-jouer">${ICONE_PLAY} Jouer maintenant</button>` +
+      '</div>';
+
+    surveillerImages(modaleVisuel);
+
+    modale.hidden = false;
+    document.body.classList.add('modale-ouverte');
+    requestAnimationFrame(() => requestAnimationFrame(() => modale.classList.add('ouvert')));
+    modaleFermer.focus({ preventScroll: true });
+
+    $('#modale-jouer').addEventListener('click', () => {
+      fermerPresentation({ sansFocus: true, sansUrl: true });
+      lancerJeu(jeu);
+    });
+  }
+
+  function fermerPresentation(options) {
+    const opts = options || {};
+    if (modale.hidden) return;
+    modale.classList.remove('ouvert');
+    modale.hidden = true;
+    modaleVisuel.innerHTML = '';
+    modaleContenu.innerHTML = '';
+    if (lecteur.hidden) document.body.classList.remove('modale-ouverte');
+    if (!opts.sansFocus) {
+      const actif = document.activeElement;
+      if (actif && modale.contains(actif)) actif.blur();
+    }
+  }
+
+  modaleFermer.addEventListener('click', () => fermerPresentation());
+  modaleFond.addEventListener('click', () => fermerPresentation());
+
+  /* ------------------------------------------------------------------ */
+  /*  Événements clavier                                                 */
+  /* ------------------------------------------------------------------ */
+
+  document.addEventListener('keydown', (evenement) => {
+    if (evenement.key === 'Escape') {
+      if (!modale.hidden) {
+        fermerPresentation();
+      } else if (!lecteur.hidden) {
+        fermerJeu();
+      }
+      return;
+    }
+    // Touche "/" : aller directement dans la recherche
+    if (evenement.key === '/' && modale.hidden && lecteur.hidden) {
+      const actif = document.activeElement;
+      const dansUnChamp = actif && (actif.tagName === 'INPUT' || actif.tagName === 'TEXTAREA' || actif.isContentEditable);
+      if (!dansUnChamp) {
+        evenement.preventDefault();
+        recherche.focus();
+      }
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Recherche et filtres                                               */
+  /* ------------------------------------------------------------------ */
+
+  recherche.addEventListener('input', () => {
+    etat.recherche = recherche.value;
+    if (etat.jeux.length > 0) afficherJeux();
+  });
+
+  filtres.addEventListener('click', (evenement) => {
+    const bouton = evenement.target.closest('.filtre');
+    if (!bouton) return;
+    etat.categorie = bouton.dataset.categorie || 'Tout';
+    filtres.querySelectorAll('.filtre').forEach((el) => {
+      const actif = el === bouton;
+      el.classList.toggle('actif', actif);
+      el.setAttribute('aria-pressed', actif ? 'true' : 'false');
+    });
+    afficherJeux();
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Démarrage                                                          */
+  /* ------------------------------------------------------------------ */
+
+  async function initialiser() {
+    const annee = $('#annee');
+    if (annee) annee.textContent = String(new Date().getFullYear());
+
+    afficherChargement(true);
+    try {
+      const liste = await chargerJeux();
+      const jeux = liste
+        .map(normaliserJeu)
+        .filter(Boolean)
+        .filter((jeu) => !jeu.masquer)
+        .sort((a, b) => (a.ordre - b.ordre) || a.titre.localeCompare(b.titre, 'fr', { sensitivity: 'base' }));
+
+      afficherChargement(false);
+      etat.jeux = jeux;
+      majStatistiques();
+
+      if (etat.jeux.length === 0) {
+        titreListe.hidden = true;
+        filtres.hidden = true;
+        grille.innerHTML = '';
+        afficherVide('aucun');
+        return;
+      }
+
+      construireFiltres();
+      afficherJeux();
+      ouvrirDepuisHash();
+    } catch (erreur) {
+      afficherChargement(false);
+      stats.hidden = true;
+      titreListe.hidden = true;
+      filtres.hidden = true;
+      grille.innerHTML = '';
+      afficherVide('erreur', messageErreur(erreur));
+    }
+  }
+
+  initialiser();
+})();
+  </script>
+</body>
+</html>

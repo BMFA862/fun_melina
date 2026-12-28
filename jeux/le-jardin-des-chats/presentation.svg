@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le Jardin des Chats">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd8ff"/>
+      <stop offset=".5" stop-color="#dcf4ff"/>
+      <stop offset=".72" stop-color="#eafbe0"/>
+      <stop offset="1" stop-color="#c2eba9"/>
+    </linearGradient>
+    <linearGradient id="gazon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ad97a"/>
+      <stop offset="1" stop-color="#5cb551"/>
+    </linearGradient>
+    <linearGradient id="or" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcb3d"/>
+      <stop offset="1" stop-color="#ffa800"/>
+    </linearGradient>
+    <radialGradient id="lueur" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff3b0" stop-opacity="0"/>
+    </radialGradient>
+
+    <path id="etincelle" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/>
+
+    <g id="touffe" fill="none" stroke-width="5" stroke-linecap="round">
+      <path d="M -13 12 Q -11 -4 -17 -13"/>
+      <path d="M 0 14 Q 0 -2 2 -17"/>
+      <path d="M 13 12 Q 11 -4 17 -12"/>
+    </g>
+
+    <g id="nuage" fill="#ffffff">
+      <ellipse cx="0" cy="0" rx="46" ry="24"/>
+      <ellipse cx="38" cy="8" rx="36" ry="18"/>
+      <ellipse cx="-40" cy="8" rx="34" ry="17"/>
+      <rect x="-64" y="0" width="136" height="26" rx="13"/>
+    </g>
+
+    <g id="patte" fill="#1f5b33" opacity=".26">
+      <ellipse cx="0" cy="6" rx="11" ry="9"/>
+      <ellipse cx="-12" cy="-6" rx="4.5" ry="6" transform="rotate(-20 -12 -6)"/>
+      <ellipse cx="-4" cy="-12" rx="4.5" ry="6.5"/>
+      <ellipse cx="5" cy="-12" rx="4.5" ry="6.5"/>
+      <ellipse cx="13" cy="-6" rx="4.5" ry="6" transform="rotate(20 13 -6)"/>
+    </g>
+
+    <g id="marguerite">
+      <g fill="#ffffff">
+        <ellipse cx="0" cy="-17" rx="7" ry="12"/>
+        <ellipse cx="0" cy="17" rx="7" ry="12"/>
+        <ellipse cx="-17" cy="0" rx="12" ry="7"/>
+        <ellipse cx="17" cy="0" rx="12" ry="7"/>
+        <ellipse cx="-12" cy="-12" rx="7" ry="12" transform="rotate(45 -12 -12)"/>
+        <ellipse cx="12" cy="12" rx="7" ry="12" transform="rotate(45 12 12)"/>
+        <ellipse cx="12" cy="-12" rx="7" ry="12" transform="rotate(-45 12 -12)"/>
+        <ellipse cx="-12" cy="12" rx="7" ry="12" transform="rotate(-45 -12 12)"/>
+      </g>
+      <circle r="9.5" fill="#ffd166"/>
+      <circle r="4.5" fill="#f4a900" opacity=".55"/>
+    </g>
+
+    <g id="papillon">
+      <ellipse cx="-14" cy="-8" rx="15" ry="11" transform="rotate(-25 -14 -8)" fill="#ff8fb0"/>
+      <ellipse cx="14" cy="-8" rx="15" ry="11" transform="rotate(25 14 -8)" fill="#ff8fb0"/>
+      <ellipse cx="-11" cy="8" rx="10" ry="8" transform="rotate(20 -11 8)" fill="#ffb3c8"/>
+      <ellipse cx="11" cy="8" rx="10" ry="8" transform="rotate(-20 11 8)" fill="#ffb3c8"/>
+      <circle cx="-15" cy="-8" r="3.5" fill="#ffffff" opacity=".65"/>
+      <circle cx="15" cy="-8" r="3.5" fill="#ffffff" opacity=".65"/>
+      <ellipse cx="0" cy="0" rx="4" ry="14" fill="#4a3b2a"/>
+      <path d="M -2 -12 Q -8 -22 -14 -22 M 2 -12 Q 8 -22 14 -22" fill="none" stroke="#4a3b2a" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- Petit chat des cases trouvées -->
+    <g id="minichat">
+      <path d="M -27 -4 L -30 -30 L -7 -17 Z" fill="#fff3d1" stroke="#e08e00" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M 27 -4 L 30 -30 L 7 -17 Z" fill="#fff3d1" stroke="#e08e00" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M -24 -10 L -25 -22 L -13 -15 Z" fill="#ffb3c1"/>
+      <path d="M 24 -10 L 25 -22 L 13 -15 Z" fill="#ffb3c1"/>
+      <circle cx="0" cy="3" r="24" fill="#fff3d1" stroke="#e08e00" stroke-width="3.5"/>
+      <ellipse cx="-9" cy="1" rx="3.4" ry="4.8" fill="#3b2a1a"/>
+      <ellipse cx="9" cy="1" rx="3.4" ry="4.8" fill="#3b2a1a"/>
+      <circle cx="-8" cy="-0.6" r="1.2" fill="#ffffff"/>
+      <circle cx="10" cy="-0.6" r="1.2" fill="#ffffff"/>
+      <path d="M -4 8 L 4 8 L 0 12.5 Z" fill="#ff8fa3"/>
+      <path d="M 0 12.5 Q -4 18 -8.5 15 M 0 12.5 Q 4 18 8.5 15" fill="none" stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round"/>
+      <g stroke="#8a5a2b" stroke-width="1.8" stroke-linecap="round" opacity=".65">
+        <path d="M -15 10 L -27 8"/><path d="M -15 14 L -27 16"/>
+        <path d="M 15 10 L 27 8"/><path d="M 15 14 L 27 16"/>
+      </g>
+    </g>
+
+    <!-- Cases du jardin -->
+    <g id="tuile-gazon">
+      <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+      <rect width="96" height="96" rx="20" fill="url(#gazon)"/>
+      <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="3"/>
+      <use href="#touffe" transform="translate(48 50)" stroke="#eaffdf" opacity=".85"/>
+    </g>
+
+    <g id="tuile-chat">
+      <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+      <rect width="96" height="96" rx="20" fill="url(#or)"/>
+      <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3"/>
+      <use href="#minichat" transform="translate(48 52)"/>
+    </g>
+  </defs>
+
+  <!-- Ciel -->
+  <rect width="1200" height="750" fill="url(#ciel)"/>
+
+  <!-- Soleil -->
+  <circle cx="1052" cy="112" r="120" fill="url(#lueur)"/>
+  <circle cx="1052" cy="112" r="54" fill="#ffe066"/>
+  <circle cx="1052" cy="112" r="40" fill="#fff3b0" opacity=".65"/>
+
+  <!-- Nuages -->
+  <use href="#nuage" transform="translate(170 104) scale(1.15)" opacity=".95"/>
+  <use href="#nuage" transform="translate(470 74) scale(.62)" opacity=".85"/>
+  <use href="#nuage" transform="translate(838 150) scale(.8)" opacity=".9"/>
+
+  <!-- Collines -->
+  <path d="M 0 560 C 180 470 380 500 600 520 C 820 540 1000 470 1200 520 L 1200 750 L 0 750 Z" fill="#a5dd8f"/>
+  <path d="M 0 620 C 220 560 420 600 640 600 C 860 600 1040 560 1200 590 L 1200 750 L 0 750 Z" fill="#84cf72"/>
+  <path d="M 0 664 C 300 634 900 642 1200 658 L 1200 750 L 0 750 Z" fill="#69bd58"/>
+
+  <!-- Touffes d'herbe au premier plan -->
+  <g>
+    <use href="#touffe" transform="translate(48 730) scale(1.5)" stroke="#3f9a3a" opacity=".5"/>
+    <use href="#touffe" transform="translate(304 738) scale(1.25)" stroke="#3f9a3a" opacity=".45"/>
+    <use href="#touffe" transform="translate(560 742) scale(1.35)" stroke="#3f9a3a" opacity=".5"/>
+    <use href="#touffe" transform="translate(846 734) scale(1.3)" stroke="#3f9a3a" opacity=".45"/>
+    <use href="#touffe" transform="translate(1172 726) scale(1.5)" stroke="#3f9a3a" opacity=".5"/>
+  </g>
+
+  <!-- Traces de pattes -->
+  <use href="#patte" transform="translate(140 708) rotate(-16) scale(1.15)"/>
+  <use href="#patte" transform="translate(204 682) rotate(-12) scale(1.05)"/>
+  <use href="#patte" transform="translate(258 708) rotate(-16) scale(.95)"/>
+  <use href="#patte" transform="translate(310 690) rotate(-10) scale(.85)"/>
+
+  <!-- Fleurs à gauche -->
+  <g>
+    <path d="M 120 648 Q 128 690 116 726" fill="none" stroke="#3f9a3a" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="140" cy="694" rx="17" ry="7.5" fill="#4ea447" transform="rotate(-28 140 694)"/>
+    <use href="#marguerite" transform="translate(120 632) scale(1.3)"/>
+
+    <path d="M 58 616 Q 52 660 62 704" fill="none" stroke="#3f9a3a" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="42" cy="668" rx="14" ry="6.5" fill="#4ea447" transform="rotate(28 42 668)"/>
+    <use href="#marguerite" transform="translate(58 602) scale(.9)"/>
+
+    <path d="M 236 652 L 236 606" fill="none" stroke="#3f9a3a" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="252" cy="636" rx="15" ry="6.5" fill="#4ea447" transform="rotate(-30 252 636)"/>
+    <path d="M 216 594 Q 232 574 252 592 Q 252 626 236 634 Q 216 626 216 594 Z" fill="#ff8fb0"/>
+    <path d="M 226 590 Q 236 582 246 590 Q 247 620 236 628 Q 226 620 226 590 Z" fill="#ff6f9c"/>
+  </g>
+
+  <!-- Papillon -->
+  <use href="#papillon" transform="translate(196 330) rotate(-14)"/>
+  <path d="M 214 358 Q 226 386 214 414" fill="none" stroke="#4a3b2a" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity=".5"/>
+
+  <!-- Étincelles -->
+  <use href="#etincelle" transform="translate(296 132) scale(1.25)" fill="#ffe08a"/>
+  <use href="#etincelle" transform="translate(902 92) scale(.95)" fill="#ffffff" opacity=".95"/>
+  <use href="#etincelle" transform="translate(1150 292) scale(1.05)" fill="#ffe08a"/>
+  <use href="#etincelle" transform="translate(58 248) scale(.85)" fill="#ffd166"/>
+  <use href="#etincelle" transform="translate(704 86) scale(.7)" fill="#ffffff" opacity=".9"/>
+
+  <!-- Ombre du plateau -->
+  <ellipse cx="600" cy="690" rx="304" ry="26" fill="#1f5b33" opacity=".2"/>
+
+  <!-- Plateau 5 x 5 (cases : 96 px, espace 12 px, origine 336,150) -->
+  <!-- Ligne 0 : 3 . 1 . . -->
+  <g transform="translate(336 150)">
+    <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+    <rect width="96" height="96" rx="20" fill="#fdffb6"/>
+    <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3"/>
+    <text x="48" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#3a4a3a">3</text>
+  </g>
+  <use href="#tuile-gazon" x="444" y="150"/>
+  <g transform="translate(552 150)">
+    <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+    <rect width="96" height="96" rx="20" fill="#ffadad"/>
+    <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3"/>
+    <text x="48" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#4a2b2b">1</text>
+  </g>
+  <use href="#tuile-gazon" x="660" y="150"/>
+  <use href="#tuile-gazon" x="768" y="150"/>
+
+  <!-- Ligne 1 : . . CHAT . . -->
+  <use href="#tuile-gazon" x="336" y="258"/>
+  <use href="#tuile-gazon" x="444" y="258"/>
+  <use href="#tuile-chat" x="552" y="258"/>
+  <use href="#tuile-gazon" x="660" y="258"/>
+  <use href="#tuile-gazon" x="768" y="258"/>
+
+  <!-- Ligne 2 : . 1 . . 3 -->
+  <use href="#tuile-gazon" x="336" y="366"/>
+  <g transform="translate(444 366)">
+    <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+    <rect width="96" height="96" rx="20" fill="#ffadad"/>
+    <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3"/>
+    <text x="48" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#4a2b2b">1</text>
+  </g>
+  <use href="#tuile-gazon" x="552" y="366"/>
+  <use href="#tuile-gazon" x="660" y="366"/>
+  <g transform="translate(768 366)">
+    <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+    <rect width="96" height="96" rx="20" fill="#fdffb6"/>
+    <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3"/>
+    <text x="48" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#3a4a3a">3</text>
+  </g>
+
+  <!-- Ligne 3 : . CHAT . . . -->
+  <use href="#tuile-gazon" x="336" y="474"/>
+  <use href="#tuile-chat" x="444" y="474"/>
+  <use href="#tuile-gazon" x="552" y="474"/>
+  <use href="#tuile-gazon" x="660" y="474"/>
+  <use href="#tuile-gazon" x="768" y="474"/>
+
+  <!-- Ligne 4 : . . . . 4 -->
+  <use href="#tuile-gazon" x="336" y="582"/>
+  <use href="#tuile-gazon" x="444" y="582"/>
+  <use href="#tuile-gazon" x="552" y="582"/>
+  <use href="#tuile-gazon" x="660" y="582"/>
+  <g transform="translate(768 582)">
+    <rect x="2" y="6" width="96" height="96" rx="20" fill="#1f5b33" opacity=".22"/>
+    <rect width="96" height="96" rx="20" fill="#caffbf"/>
+    <rect x="3.5" y="3.5" width="89" height="89" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3"/>
+    <text x="48" y="64" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="46" fill="#2f4a33">4</text>
+  </g>
+
+  <!-- Grand chat à droite -->
+  <ellipse cx="1010" cy="672" rx="94" ry="14" fill="#1f5b33" opacity=".22"/>
+
+  <!-- Queue -->
+  <path d="M 1054 640 C 1118 650 1148 606 1132 570 C 1120 546 1088 548 1090 574" fill="none" stroke="#f59e0b" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- Corps -->
+  <ellipse cx="1010" cy="594" rx="68" ry="70" fill="#ffb703"/>
+  <ellipse cx="1010" cy="612" rx="40" ry="50" fill="#ffe2a8"/>
+  <path d="M 956 566 Q 967 576 958 594" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 1064 566 Q 1053 576 1062 594" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Pattes -->
+  <ellipse cx="982" cy="654" rx="24" ry="15" fill="#ffb703"/>
+  <ellipse cx="1038" cy="654" rx="24" ry="15" fill="#ffb703"/>
+  <path d="M 973 648 L 973 660 M 984 647 L 984 660 M 1029 648 L 1029 660 M 1040 647 L 1040 660" fill="none" stroke="#e08e00" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Collier et clochette -->
+  <path d="M 962 530 Q 1010 558 1058 530" fill="none" stroke="#2d6a4f" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="1010" cy="554" r="12" fill="#ffd166" stroke="#e0a800" stroke-width="2.5"/>
+  <path d="M 1004 556 L 1016 556" fill="none" stroke="#b47c00" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Oreilles -->
+  <path d="M 955 436 L 940 370 L 1002 404 Z" fill="#ffb703" stroke="#ffb703" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 1065 436 L 1080 370 L 1018 404 Z" fill="#ffb703" stroke="#ffb703" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 958 426 L 949 388 L 986 408 Z" fill="#ffb3c1"/>
+  <path d="M 1062 426 L 1071 388 L 1034 408 Z" fill="#ffb3c1"/>
+
+  <!-- Tête -->
+  <circle cx="1010" cy="470" r="64" fill="#ffb703"/>
+  <path d="M 1010 406 L 1010 430 M 988 410 L 995 432 M 1032 410 L 1025 432" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Joues, yeux, museau -->
+  <circle cx="962" cy="494" r="10" fill="#ffb3c1" opacity=".7"/>
+  <circle cx="1058" cy="494" r="10" fill="#ffb3c1" opacity=".7"/>
+  <ellipse cx="984" cy="468" rx="10.5" ry="13.5" fill="#3b2a1a"/>
+  <ellipse cx="1036" cy="468" rx="10.5" ry="13.5" fill="#3b2a1a"/>
+  <circle cx="987.5" cy="462" r="3.8" fill="#ffffff"/>
+  <circle cx="1039.5" cy="462" r="3.8" fill="#ffffff"/>
+  <circle cx="980.5" cy="473.5" r="1.9" fill="#ffffff" opacity=".8"/>
+  <circle cx="1032.5" cy="473.5" r="1.9" fill="#ffffff" opacity=".8"/>
+  <ellipse cx="1010" cy="496" rx="25" ry="17" fill="#fff3d6" opacity=".95"/>
+  <path d="M 1002 487 L 1018 487 L 1010 497 Z" fill="#ff8fa3" stroke="#ff8fa3" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 1010 497 Q 1000 509 990 502 M 1010 497 Q 1020 509 1030 502" fill="none" stroke="#8a5a2b" stroke-width="3.2" stroke-linecap="round"/>
+  <g fill="none" stroke="#fffaf0" stroke-width="3.4" stroke-linecap="round" opacity=".95">
+    <path d="M 984 491 L 942 483"/>
+    <path d="M 984 499 L 942 503"/>
+    <path d="M 1036 491 L 1078 483"/>
+    <path d="M 1036 499 L 1078 503"/>
+  </g>
+
+  <!-- Petite fleur près du chat -->
+  <path d="M 1146 672 Q 1152 704 1144 730" fill="none" stroke="#3f9a3a" stroke-width="6" stroke-linecap="round"/>
+  <use href="#marguerite" transform="translate(1146 660) scale(.8)"/>
+
+  <!-- Étincelles près du chat -->
+  <use href="#etincelle" transform="translate(920 380) scale(.8)" fill="#ffffff" opacity=".9"/>
+  <use href="#etincelle" transform="translate(1128 430) scale(.65)" fill="#ffe08a"/>
+</svg>

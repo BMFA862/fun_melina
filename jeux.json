@@ -5,6 +5,12 @@
       "image": "jeux/meli-memory/presentation.svg",
       "lien": "jeux/meli-memory/index.html",
       "description": "Retrouve toutes les paires de cartes cachées et bats ton record de coups !"
+    },
+    {
+      "nom": "Le Jardin des chats",
+      "image": "jeux/le-jardin-des-chats/presentation.svg",
+      "lien": "jeux/le-jardin-des-chats/index.html",
+      "description": "Explore le jardin et retrouve tous les chats perdus !"
     }
   ]
 }

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Jardin des Chats</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#eef9ee;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#2d6a4f;
+}
+
+#info{
+    font-size:20px;
+    margin:20px;
+}
+
+#grid{
+    display:grid;
+    grid-template-columns:repeat(5,80px);
+    gap:8px;
+    justify-content:center;
+    margin:auto;
+}
+
+.cell{
+    width:80px;
+    height:80px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    background:#74c365;
+    color:white;
+    font-size:26px;
+    font-weight:bold;
+    transition:.2s;
+}
+
+.cell:hover{
+    transform:scale(1.05);
+}
+
+.cell.revealed{
+    cursor:default;
+}
+
+#message{
+    margin-top:20px;
+    min-height:50px;
+    font-size:22px;
+}
+
+button.restart{
+    margin-top:15px;
+    padding:12px 24px;
+    border:none;
+    border-radius:10px;
+    background:#4f7cff;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<h1>🌿 Le Jardin des Chats 🌿</h1>
+
+<p>
+Retrouve les 5 chats cachés dans le jardin.<br>
+Les nombres indiquent la distance jusqu'au chat le plus proche.
+</p>
+
+<div id="info">
+🐱 Chats trouvés : <span id="score">0</span>/5
+</div>
+
+<div id="grid"></div>
+
+<div id="message"></div>
+
+<button class="restart" id="restart">
+😺 Rejouer
+</button>
+
+<script>
+
+const SIZE = 5;
+const CAT_COUNT = 5;
+
+let cats = [];
+let found = 0;
+
+const grid = document.getElementById('grid');
+const score = document.getElementById('score');
+const message = document.getElementById('message');
+const restart = document.getElementById('restart');
+
+function generateCats(){
+
+    cats = [];
+
+    while(cats.length < CAT_COUNT){
+
+        const pos = Math.floor(Math.random() * SIZE * SIZE);
+
+        if(!cats.includes(pos)){
+            cats.push(pos);
+        }
+    }
+}
+
+function distanceToNearestCat(index){
+
+    const row = Math.floor(index / SIZE);
+    const col = index % SIZE;
+
+    let minDistance = Infinity;
+
+    for(const cat of cats){
+
+        const catRow = Math.floor(cat / SIZE);
+        const catCol = cat % SIZE;
+
+        const distance =
+            Math.abs(catRow - row) +
+            Math.abs(catCol - col);
+
+        minDistance = Math.min(minDistance, distance);
+    }
+
+    return minDistance;
+}
+
+function revealCell(cell,index){
+
+    if(cell.classList.contains('revealed'))
+        return;
+
+    cell.classList.add('revealed');
+
+    if(cats.includes(index)){
+
+        cell.textContent = "🐱";
+        cell.style.background = "#ffb703";
+
+        found++;
+        score.textContent = found;
+
+        const texts = [
+            "😸 Bien joué !",
+            "🌟 Un chat retrouvé !",
+            "🐾 Il était bien caché celui-là !",
+            "💛 Encore un sauvé !"
+        ];
+
+        message.textContent =
+            texts[Math.floor(Math.random()*texts.length)];
+
+    }else{
+
+        const distance = distanceToNearestCat(index);
+
+        cell.textContent = distance;
+        cell.style.background = "#ffffff";
+        cell.style.color = "#333";
+
+        if(distance === 1)
+            cell.style.background = "#ffadad";
+
+        else if(distance === 2)
+            cell.style.background = "#ffd6a5";
+
+        else if(distance === 3)
+            cell.style.background = "#fdffb6";
+
+        else
+            cell.style.background = "#caffbf";
+
+        message.textContent =
+            `🔍 Le chat le plus proche est à ${distance} case${distance>1?'s':''}.`;
+    }
+
+    if(found === CAT_COUNT){
+
+        message.innerHTML =
+        "🏆 Bravo !<br><br>" +
+        "Tous les chats sont rentrés chez eux. 💛<br><br>" +
+        "Quelqu'un espère que cette petite chasse au trésor t'a arraché un sourire.";
+
+        document.querySelectorAll('.cell')
+                .forEach(c=>c.disabled=true);
+
+        restart.style.display = "inline-block";
+    }
+}
+
+function createGrid(){
+
+    grid.innerHTML = "";
+
+    for(let i=0;i<SIZE*SIZE;i++){
+
+        const cell = document.createElement('button');
+
+        cell.className = "cell";
+        cell.textContent = "🌿";
+
+        cell.addEventListener('click',()=>{
+            revealCell(cell,i);
+        });
+
+        grid.appendChild(cell);
+    }
+}
+
+function startGame(){
+
+    found = 0;
+
+    score.textContent = "0";
+    message.textContent = "";
+
+    restart.style.display = "none";
+
+    generateCats();
+    createGrid();
+}
+
+restart.addEventListener('click',startGame);
+
+startGame();
+
+</script>
+
+</body>
+</html>

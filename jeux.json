@@ -17,6 +17,12 @@
       "image": "jeux/moustique/presentation.png",
       "lien": "jeux/moustique/index.html",
       "description": "Attrape le moustique avant qu'il ne pique !"
+    },
+    {
+      "nom": "Le Démineur Magique",
+      "image": "jeux/demineur/presentation.svg",
+      "lien": "jeux/demineur/index.html",
+      "description": "Le démineur revisité avec 4 options magiques : bouclier féerique, radar du sorcier, cristaux de pouvoir et gemmes jumelles !"
     }
   ]
 }

@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Démineur Magique</title>
+<style>
+:root{
+    --cell:38px;
+    --or:#ffd166;
+    --texte:#efeaff;
+    --panneau:rgba(255,255,255,.07);
+    --bord:rgba(255,255,255,.15);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+[hidden]{display:none !important}
+body{
+    font-family:'Trebuchet MS','Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding:14px 12px 36px;
+    text-align:center;
+    color:var(--texte);
+    background:
+        radial-gradient(circle at 18% 0%, rgba(120,86,255,.42), transparent 46%),
+        radial-gradient(circle at 86% 12%, rgba(255,150,220,.20), transparent 42%),
+        radial-gradient(circle at 50% 112%, rgba(80,200,255,.20), transparent 46%),
+        #14102e;
+    background-attachment:fixed;
+    -webkit-tap-highlight-color:transparent;
+}
+h1{
+    margin:4px 0 2px;
+    font-size:clamp(22px,4.2vw,36px);
+    color:var(--or);
+    text-shadow:0 0 20px rgba(255,209,102,.45);
+    letter-spacing:.4px;
+}
+.sous-titre{
+    margin:0 auto 12px;
+    max-width:660px;
+    font-size:clamp(13px,1.7vw,16px);
+    opacity:.86;
+}
+
+/* ---- barres de boutons ---- */
+.barre{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:0 auto 10px;
+    max-width:980px;
+}
+.btn,.choix{
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    color:var(--texte);
+    background:var(--panneau);
+    border:1px solid var(--bord);
+    border-radius:999px;
+    padding:8px 14px;
+    transition:transform .15s, background .2s, border-color .2s, box-shadow .2s;
+}
+.btn:hover,.choix:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.btn:active,.choix:active{transform:translateY(0) scale(.97)}
+.choix[aria-pressed="true"]{
+    background:linear-gradient(180deg,#7b5cff,#5a3fe0);
+    border-color:#b9a6ff;
+    box-shadow:0 0 14px rgba(123,92,255,.55);
+    font-weight:bold;
+}
+.btn[aria-pressed="true"]{
+    background:linear-gradient(180deg,#ff6b9d,#d63f7c);
+    border-color:#ffb3cd;
+    font-weight:bold;
+}
+.btn.primaire{
+    background:linear-gradient(180deg,#ffd166,#f5a623);
+    color:#3a2400;
+    border-color:#ffe9a8;
+    font-weight:bold;
+}
+.btn.primaire:hover{background:linear-gradient(180deg,#ffe08a,#ffb43c)}
+.btn:focus-visible,.choix:focus-visible,.case:focus-visible,.puce:focus-visible{
+    outline:2px solid var(--or);
+    outline-offset:2px;
+}
+
+/* ---- tableau de bord ---- */
+.hud{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    align-items:center;
+    margin:0 auto 10px;
+}
+.puce{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:15px;
+    font-family:inherit;
+    color:var(--texte);
+    background:rgba(0,0,0,.30);
+    border:1px solid var(--bord);
+    border-radius:999px;
+    padding:6px 13px;
+}
+.puce b{color:var(--or);font-variant-numeric:tabular-nums}
+.puce.vide{opacity:.4}
+.puce.inactif{opacity:.45}
+.bouton-sonde{cursor:pointer;transition:transform .15s, background .2s}
+.bouton-sonde:hover:not(:disabled){background:rgba(123,92,255,.45);transform:translateY(-1px)}
+.bouton-sonde:disabled{opacity:.45;cursor:default}
+
+/* ---- message ---- */
+.message{
+    max-width:780px;
+    margin:0 auto 12px;
+    min-height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px 16px;
+    border-radius:14px;
+    font-size:clamp(14px,1.8vw,17px);
+    line-height:1.35;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--bord);
+}
+.message.bon{border-color:#7ee0a8;background:rgba(46,160,96,.22)}
+.message.info{border-color:#9fb4ff;background:rgba(80,110,255,.16)}
+.message.victoire{border-color:var(--or);background:rgba(255,209,102,.16);font-weight:bold}
+.message.defaite{border-color:#ff7a7a;background:rgba(220,60,60,.20);font-weight:bold}
+
+/* ---- plateau ---- */
+#plateau-wrap{
+    overflow:auto;
+    max-width:100%;
+    padding:6px 2px 12px;
+    margin:0 auto;
+}
+#plateau{
+    --cols:9;
+    display:grid;
+    grid-template-columns:repeat(var(--cols), var(--cell));
+    grid-auto-rows:var(--cell);
+    gap:3px;
+    justify-content:center;
+    width:max-content;
+    margin:0 auto;
+}
+.case{
+    width:var(--cell);
+    height:var(--cell);
+    padding:0;
+    border-radius:calc(var(--cell) * .2);
+    font-family:inherit;
+    font-weight:bold;
+    font-size:calc(var(--cell) * .5);
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+    border:1px solid rgba(255,255,255,.18);
+    transition:transform .12s, filter .15s;
+}
+.case.cachee{
+    background:linear-gradient(160deg,#7d5fe0 0%,#5636c4 55%,#4326a8 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.22);
+}
+.case.cachee::before{
+    content:'✦';
+    position:absolute;
+    font-size:calc(var(--cell) * .28);
+    color:rgba(255,255,255,.42);
+    font-weight:normal;
+}
+.case.cachee:hover{filter:brightness(1.2)}
+.case.cachee:active{transform:scale(.93)}
+.case.drapeau{
+    background:linear-gradient(160deg,#6a4fd0,#45289f);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.22);
+    font-size:calc(var(--cell) * .52);
+}
+.case.revelee{
+    background:linear-gradient(180deg,#f7f3ff,#e3d9ff);
+    border-color:rgba(120,90,220,.35);
+    color:#3a2f66;
+    cursor:default;
+    box-shadow:inset 0 2px 3px rgba(80,50,160,.18);
+}
+.case.revelee.n1{color:#2563eb}
+.case.revelee.n2{color:#15803d}
+.case.revelee.n3{color:#dc2626}
+.case.revelee.n4{color:#6d28d9}
+.case.revelee.n5{color:#b45309}
+.case.revelee.n6{color:#0e7490}
+.case.revelee.n7{color:#1f2937}
+.case.revelee.n8{color:#6b7280}
+.case.avec-cristal::after{
+    content:'💎';
+    position:absolute;
+    right:1px;
+    bottom:0;
+    font-size:calc(var(--cell) * .32);
+    line-height:1;
+    font-weight:normal;
+}
+.case.mine{
+    background:linear-gradient(180deg,#ffd9d9,#ffb3b3);
+    border-color:#ff8f8f;
+    font-size:calc(var(--cell) * .55);
+}
+.case.explosee{
+    background:radial-gradient(circle,#ffe066 0%,#ff8c42 55%,#e03131 100%);
+    border-color:#ffd166;
+    font-size:calc(var(--cell) * .6);
+    box-shadow:0 0 16px rgba(255,140,66,.9);
+}
+.case.erreur{
+    background:linear-gradient(180deg,#ffe4e4,#ffc9c9);
+    border-color:#ff8f8f;
+    font-size:calc(var(--cell) * .5);
+}
+.radar{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:calc(var(--cell) * .44);
+    font-weight:bold;
+    color:#c9b8ff;
+    opacity:.92;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+}
+.radar.zero{color:#7ee0a8;opacity:.7}
+.radar.negatif{color:#ff8a8a}
+.radar.coin{font-size:calc(var(--cell) * .5);opacity:.85}
+
+/* ---- règles ---- */
+#regles{
+    max-width:880px;
+    margin:18px auto 0;
+    text-align:left;
+    background:rgba(20,14,52,.74);
+    border:1px solid var(--bord);
+    border-radius:18px;
+    padding:18px 22px 22px;
+    line-height:1.55;
+    font-size:15px;
+}
+#regles h2{
+    color:var(--or);
+    font-size:19px;
+    margin:20px 0 8px;
+}
+#regles h2:first-child{margin-top:0}
+#regles ol,#regles ul{padding-left:22px;margin:0}
+#regles li{margin-bottom:6px}
+#regles .aide{opacity:.82;font-size:14px;margin:0 0 10px}
+.cartes-options{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:12px;
+    margin:10px 0 4px;
+}
+.carte-option{
+    background:rgba(123,92,255,.14);
+    border:1px solid rgba(160,130,255,.35);
+    border-radius:14px;
+    padding:12px 14px;
+}
+.carte-option h3{margin:0 0 6px;font-size:16px;color:#ffe9a8}
+.carte-option p{margin:0;font-size:14px}
+</style>
+</head>
+<body>
+
+<h1>✨ Le Démineur Magique ✨</h1>
+<p class="sous-titre">Désamorce tous les cristaux instables cachés dans la caverne enchantée… sans en faire exploser un seul !</p>
+
+<div class="barre" id="barre-niveaux" role="group" aria-label="Niveau de difficulté"></div>
+<div class="barre" id="barre-options" role="group" aria-label="Options magiques"></div>
+
+<div class="hud">
+    <span class="puce" id="puce-bombes" title="Cristaux instables encore à trouver">💣 <b id="compteur">0</b></span>
+    <span class="puce" title="Temps écoulé">⏱️ <b id="chrono">0 s</b></span>
+    <span class="puce" id="puce-record" title="Meilleur temps sans option magique">🏆 <b id="record">--</b></span>
+    <span class="puce" id="puce-bouclier" hidden title="Bouclier féerique">🛡️ <b id="bouclier">1</b></span>
+    <button type="button" class="puce bouton-sonde" id="sonde" hidden title="Révèle une case sûre au hasard">🔎 Sonde <b id="nb-sondes">0</b></button>
+</div>
+
+<div id="message" class="message info" aria-live="polite"></div>
+
+<div id="plateau-wrap"><div id="plateau" role="grid" aria-label="Grille du démineur"></div></div>
+
+<div class="barre">
+    <button type="button" class="btn primaire" id="rejouer">🔄 Nouvelle partie</button>
+    <button type="button" class="btn" id="bouton-drapeau" aria-pressed="false">🚩 Mode drapeau</button>
+    <button type="button" class="btn" id="bouton-regles" aria-expanded="false">📖 Règles du jeu</button>
+</div>
+
+<section id="regles" hidden>
+    <h2>📜 Les règles de base</h2>
+    <ol>
+        <li>La grille cache des <b>cristaux instables</b> 💣. Ton but : ouvrir toutes les cases sûres sans en exploser un seul.</li>
+        <li><b>Clique</b> sur une case pour l'ouvrir. Une case vide s'ouvre en chaîne avec toutes ses voisines.</li>
+        <li>Un <b>nombre</b> indique combien de cristaux instables se cachent dans les 8 cases autour de lui.</li>
+        <li><b>Clic droit</b> (ou <b>appui long</b> sur tactile, ou le bouton 🚩 Mode drapeau) pose un drapeau sur une case que tu crois piégée.</li>
+        <li>Le <b>premier clic</b> est toujours sans danger : le champ de cristaux se génère autour de lui.</li>
+        <li><b>Double-clic</b> sur un nombre : si tu as posé le bon nombre de drapeaux autour, toutes les autres voisines s'ouvrent d'un coup.</li>
+        <li>Tu gagnes quand toutes les cases sûres sont ouvertes. 🏆 Ton meilleur temps est enregistré (sans option magique).</li>
+    </ol>
+
+    <h2>✨ Les 4 options magiques</h2>
+    <p class="aide">Active-les avant ou pendant une partie : chaque option change les règles pour une nouvelle façon de jouer. Changer d'option ou de niveau relance une nouvelle partie.</p>
+    <div class="cartes-options">
+        <article class="carte-option">
+            <h3>🛡️ Bouclier féerique</h3>
+            <p>Une fée veille sur toi : le <b>premier</b> cristal instable que tu ouvres est <b>désamorcé</b> au lieu d'exploser. Il est automatiquement marqué d'un drapeau et la partie continue. Une seule chance par partie !</p>
+        </article>
+        <article class="carte-option">
+            <h3>🔮 Radar du sorcier</h3>
+            <p>Les bords de la grille affichent le nombre de cristaux instables encore cachés dans chaque <b>ligne</b> et chaque <b>colonne</b>. Les drapeaux posés sont déduits : un <b>0</b> veut dire « il n'y a plus rien à chercher ici ».</p>
+        </article>
+        <article class="carte-option">
+            <h3>💎 Cristaux de pouvoir</h3>
+            <p>Des cristaux brillants se cachent dans des cases sûres. Chaque cristal ramassé te donne une <b>sonde magique</b> 🔎 : utilise-la pour ouvrir une case sûre au hasard (souvent une case vide, qui ouvre tout un coin).</p>
+        </article>
+        <article class="carte-option">
+            <h3>👯 Gemmes jumelles</h3>
+            <p>Les cristaux instables vont toujours <b>par paires collées</b> (côte à côte, horizontalement ou verticalement). Si leur nombre est impair, un seul reste solitaire. Un indice en or pour réfléchir !</p>
+        </article>
+    </div>
+
+    <h2>💡 Astuces de sorcier</h2>
+    <ul>
+        <li>Commence par ouvrir le centre : tu as plus de chances d'ouvrir une grande zone vide.</li>
+        <li>Un <b>1</b> collé à une case déjà ouverte te dit exactement où se cache le cristal.</li>
+        <li>Si un nombre touche une seule case encore inconnue, c'est forcément elle qui est piégée… ou sûre, selon le nombre !</li>
+        <li>Avec les <b>gemmes jumelles</b>, un cristal isolé n'existe presque jamais : cherche son voisin !</li>
+    </ul>
+
+    <h2>🌍 Pour l'inspiration</h2>
+    <p class="aide">Ce démineur reprend les améliorations des démineurs modernes (premier clic sûr, double-clic, records), les vies supplémentaires à la manière d'<i>Ultimate Minesweeper</i>, la variante « Twin » de <i>14 Minesweeper Variants</i> (cristaux jumeaux) et l'esprit fantasy à objets de <i>DemonCrawl</i> et <i>Minesweeper Collector</i> (bouclier, sondes).</p>
+</section>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= Configuration ======================= */
+
+const NIVEAUX = {
+    decouverte: { nom:'🍀 Découverte', lignes:6,  colonnes:6,  bombes:5  },
+    facile:     { nom:'🙂 Facile',     lignes:9,  colonnes:9,  bombes:10 },
+    moyen:      { nom:'😀 Moyen',      lignes:16, colonnes:16, bombes:40 },
+    difficile:  { nom:'😎 Difficile',  lignes:16, colonnes:30, bombes:99 }
+};
+const ORDRE_NIVEAUX = ['decouverte','facile','moyen','difficile'];
+
+const OPTIONS = {
+    bouclier: '🛡️ Bouclier féerique',
+    radar:    '🔮 Radar du sorcier',
+    cristaux: '💎 Cristaux de pouvoir',
+    jumeaux:  '👯 Gemmes jumelles'
+};
+
+const CLE_RECORDS = 'demineur-magique-records';
+
+/* ======================= Éléments ======================= */
+
+const $ = (id) => document.getElementById(id);
+const plateau = $('plateau');
+const zoneMessage = $('message');
+const elCompteur = $('compteur');
+const elChrono = $('chrono');
+const elRecord = $('record');
+const puceRecord = $('puce-record');
+const puceBouclier = $('puce-bouclier');
+const elBouclier = $('bouclier');
+const boutonSonde = $('sonde');
+const elNbSondes = $('nb-sondes');
+const boutonRejouer = $('rejouer');
+const boutonDrapeau = $('bouton-drapeau');
+const boutonRegles = $('bouton-regles');
+const panneauRegles = $('regles');
+
+/* ======================= État ======================= */
+
+let etat = null;
+let etatNiveau = 'facile';
+const optionsVoulues = { bouclier:false, radar:false, cristaux:false, jumeaux:false };
+let modeDrapeau = false;
+let cases = [];
+let radLignes = [];
+let radColonnes = [];
+let chronoId = null;
+let appuiTimer = null;
+let appuiLong = false;
+let records = lireRecords();
+
+/* ======================= Utilitaires ======================= */
+
+function melanger(tableau){
+    for(let i = tableau.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = tableau[i];
+        tableau[i] = tableau[j];
+        tableau[j] = tmp;
+    }
+    return tableau;
+}
+
+function formatTemps(secondes){
+    if(secondes < 60) return secondes + ' s';
+    return Math.floor(secondes / 60) + ':' + String(secondes % 60).padStart(2, '0');
+}
+
+function lireRecords(){
+    try{
+        const brut = localStorage.getItem(CLE_RECORDS);
+        if(!brut) return {};
+        const obj = JSON.parse(brut);
+        return (obj && typeof obj === 'object') ? obj : {};
+    }catch(e){
+        return {};
+    }
+}
+
+function ecrireRecords(){
+    try{ localStorage.setItem(CLE_RECORDS, JSON.stringify(records)); }catch(e){}
+}
+
+function message(texte, type){
+    zoneMessage.textContent = texte;
+    zoneMessage.className = 'message' + (type ? ' ' + type : '');
+}
+
+function modeClassique(){
+    return !!etat && !etat.options.bouclier && !etat.options.radar
+        && !etat.options.cristaux && !etat.options.jumeaux;
+}
+
+function voisinsDe(l, c){
+    const res = [];
+    for(let dl = -1; dl <= 1; dl++){
+        for(let dc = -1; dc <= 1; dc++){
+            if(dl === 0 && dc === 0) continue;
+            const l2 = l + dl, c2 = c + dc;
+            if(l2 >= 0 && l2 < etat.lignes && c2 >= 0 && c2 < etat.colonnes){
+                res.push([l2, c2]);
+            }
+        }
+    }
+    return res;
+}
+
+/* ======================= Génération du plateau ======================= */
+
+function placerJumeaux(lignes, colonnes, bombes, interdit){
+    const pairesVoulues = Math.floor(bombes / 2);
+    const solitaire = bombes % 2;
+    const total = lignes * colonnes;
+
+    // Toutes les paires de cases voisines possibles (hors zone du premier clic)
+    const candidats = [];
+    for(let l = 0; l < lignes; l++){
+        for(let c = 0; c < colonnes; c++){
+            const a = l * colonnes + c;
+            if(interdit.has(a)) continue;
+            if(c + 1 < colonnes && !interdit.has(a + 1)) candidats.push([a, a + 1]);
+            if(l + 1 < lignes && !interdit.has(a + colonnes)) candidats.push([a, a + colonnes]);
+        }
+    }
+
+    for(let essai = 0; essai < 400; essai++){
+        melanger(candidats);
+        const libres = new Set();
+        for(let i = 0; i < total; i++) if(!interdit.has(i)) libres.add(i);
+        const choisies = [];
+        for(const paire of candidats){
+            if(choisies.length === pairesVoulues * 2) break;
+            if(libres.has(paire[0]) && libres.has(paire[1])){
+                choisies.push(paire[0], paire[1]);
+                libres.delete(paire[0]);
+                libres.delete(paire[1]);
+            }
+        }
+        if(choisies.length === pairesVoulues * 2){
+            if(solitaire){
+                const restants = Array.from(libres);
+                if(!restants.length) continue;
+                choisies.push(restants[Math.floor(Math.random() * restants.length)]);
+            }
+            return choisies;
+        }
+    }
+
+    // Secours : placement classique si les paires ne suffisent pas
+    const libres = [];
+    for(let i = 0; i < total; i++) if(!interdit.has(i)) libres.push(i);
+    melanger(libres);
+    return libres.slice(0, Math.min(bombes, libres.length));
+}
+
+function genererPlateau(l0, c0){
+    const lignes = etat.lignes, colonnes = etat.colonnes, bombes = etat.bombes;
+    const total = lignes * colonnes;
+
+    // Zone 3x3 autour du premier clic : aucun cristal instable
+    const interdit = new Set();
+    for(let dl = -1; dl <= 1; dl++){
+        for(let dc = -1; dc <= 1; dc++){
+            const l = l0 + dl, c = c0 + dc;
+            if(l >= 0 && l < lignes && c >= 0 && c < colonnes) interdit.add(l * colonnes + c);
+        }
+    }
+
+    let positions;
+    if(etat.options.jumeaux){
+        positions = placerJumeaux(lignes, colonnes, bombes, interdit);
+    }else{
+        const libres = [];
+        for(let i = 0; i < total; i++) if(!interdit.has(i)) libres.push(i);
+        melanger(libres);
+        positions = libres.slice(0, Math.min(bombes, libres.length));
+    }
+
+    for(const p of etat.plateau){
+        p.bombe = false;
+        p.revelee = false;
+        p.drapeau = false;
+        p.voisins = 0;
+        p.cristal = false;
+        p.explosee = false;
+        p.montree = false;
+        p.erreur = false;
+    }
+    for(const i of positions) etat.plateau[i].bombe = true;
+
+    // Nombres de voisins
+    for(let l = 0; l < lignes; l++){
+        for(let c = 0; c < colonnes; c++){
+            let n = 0;
+            for(const v of voisinsDe(l, c)){
+                if(etat.plateau[v[0] * colonnes + v[1]].bombe) n++;
+            }
+            etat.plateau[l * colonnes + c].voisins = n;
+        }
+    }
+
+    // Cristaux de pouvoir (option)
+    if(etat.options.cristaux){
+        const nb = (total >= 200) ? 5 : 3;
+        const candidates = [];
+        for(let i = 0; i < total; i++){
+            if(!etat.plateau[i].bombe && !interdit.has(i)) candidates.push(i);
+        }
+        melanger(candidates);
+        for(let k = 0; k < Math.min(nb, candidates.length); k++){
+            etat.plateau[candidates[k]].cristal = true;
+        }
+    }
+}
+
+/* ======================= Affichage ======================= */
+
+function construirePlateau(){
+    plateau.innerHTML = '';
+    cases = new Array(etat.lignes * etat.colonnes);
+    radLignes = [];
+    radColonnes = [];
+
+    const avecRadar = !!etat.options.radar;
+    const nbCols = etat.colonnes + (avecRadar ? 1 : 0);
+    plateau.style.setProperty('--cols', nbCols);
+    plateau.classList.toggle('avec-radar', avecRadar);
+
+    if(avecRadar){
+        const coin = document.createElement('div');
+        coin.className = 'radar coin';
+        coin.textContent = '🔮';
+        plateau.appendChild(coin);
+        for(let c = 0; c < etat.colonnes; c++){
+            const d = document.createElement('div');
+            d.className = 'radar radar-colonne';
+            d.textContent = '?';
+            plateau.appendChild(d);
+            radColonnes.push(d);
+        }
+    }
+
+    for(let l = 0; l < etat.lignes; l++){
+        if(avecRadar){
+            const d = document.createElement('div');
+            d.className = 'radar radar-ligne';
+            d.textContent = '?';
+            plateau.appendChild(d);
+            radLignes.push(d);
+        }
+        for(let c = 0; c < etat.colonnes; c++){
+            const i = l * etat.colonnes + c;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'case cachee';
+            b.setAttribute('aria-label', 'Case ligne ' + (l + 1) + ', colonne ' + (c + 1));
+            attacherEvenements(b, i);
+            plateau.appendChild(b);
+            cases[i] = b;
+        }
+    }
+
+    ajusterTaille();
+}
+
+function ajusterTaille(){
+    if(!etat) return;
+    const avecRadar = !!etat.options.radar;
+    const nbCols = etat.colonnes + (avecRadar ? 1 : 0);
+    const nbLignes = etat.lignes + (avecRadar ? 1 : 0);
+    const largeurDispo = Math.min(document.documentElement.clientWidth - 26, 1200);
+    const hauteurDispo = Math.max(240, window.innerHeight - 330);
+    const parLargeur = Math.floor((largeurDispo - (nbCols - 1) * 3) / nbCols);
+    const parHauteur = Math.floor((hauteurDispo - (nbLignes - 1) * 3) / nbLignes);
+    const taille = Math.max(22, Math.min(46, Math.min(parLargeur, parHauteur)));
+    plateau.style.setProperty('--cell', taille + 'px');
+}
+
+function majCase(l, c){
+    const i = l * etat.colonnes + c;
+    const p = etat.plateau[i];
+    const el = cases[i];
+    if(!el) return;
+    el.className = 'case';
+    el.textContent = '';
+
+    if(p.explosee){
+        el.classList.add('explosee');
+        el.textContent = '💥';
+        return;
+    }
+    if(p.montree){
+        el.classList.add('mine');
+        el.textContent = '💣';
+        return;
+    }
+    if(p.erreur){
+        el.classList.add('erreur');
+        el.textContent = '❌';
+        return;
+    }
+    if(p.revelee){
+        el.classList.add('revelee');
+        if(p.voisins > 0){
+            el.textContent = p.voisins;
+            el.classList.add('n' + p.voisins);
+        }
+        if(p.cristal) el.classList.add('avec-cristal');
+        return;
+    }
+    if(p.drapeau){
+        el.classList.add('drapeau');
+        el.textContent = '🚩';
+        return;
+    }
+    el.classList.add('cachee');
+}
+
+function majToutLePlateau(){
+    for(let l = 0; l < etat.lignes; l++){
+        for(let c = 0; c < etat.colonnes; c++) majCase(l, c);
+    }
+}
+
+function majEntetes(){
+    if(!etat || !etat.options.radar) return;
+
+    if(!etat.commence){
+        for(const d of radLignes){ d.textContent = '?'; d.className = 'radar radar-ligne'; }
+        for(const d of radColonnes){ d.textContent = '?'; d.className = 'radar radar-colonne'; }
+        return;
+    }
+
+    for(let l = 0; l < etat.lignes; l++){
+        let n = 0;
+        for(let c = 0; c < etat.colonnes; c++){
+            const p = etat.plateau[l * etat.colonnes + c];
+            if(p.bombe) n++;
+            if(p.drapeau) n--;
+        }
+        const d = radLignes[l];
+        d.textContent = n;
+        d.className = 'radar radar-ligne' + (n === 0 ? ' zero' : (n < 0 ? ' negatif' : ''));
+    }
+    for(let c = 0; c < etat.colonnes; c++){
+        let n = 0;
+        for(let l = 0; l < etat.lignes; l++){
+            const p = etat.plateau[l * etat.colonnes + c];
+            if(p.bombe) n++;
+            if(p.drapeau) n--;
+        }
+        const d = radColonnes[c];
+        d.textContent = n;
+        d.className = 'radar radar-colonne' + (n === 0 ? ' zero' : (n < 0 ? ' negatif' : ''));
+    }
+}
+
+function majHud(){
+    if(!etat) return;
+    elCompteur.textContent = Math.max(0, etat.bombes - etat.drapeaux);
+    elChrono.textContent = formatTemps(etat.temps);
+
+    if(modeClassique()){
+        const r = records[etat.niveau];
+        elRecord.textContent = (r == null) ? '--' : formatTemps(r);
+        puceRecord.classList.remove('inactif');
+        puceRecord.title = 'Meilleur temps sans option magique';
+    }else{
+        elRecord.textContent = '--';
+        puceRecord.classList.add('inactif');
+        puceRecord.title = 'Les records se comptent sans option magique';
+    }
+
+    puceBouclier.hidden = !etat.options.bouclier;
+    elBouclier.textContent = etat.bouclier ? '1' : '0';
+    puceBouclier.classList.toggle('vide', !etat.bouclier);
+
+    boutonSonde.hidden = !etat.options.cristaux;
+    elNbSondes.textContent = etat.sondes;
+    boutonSonde.disabled = !etat.commence || etat.fini || etat.sondes <= 0;
+}
+
+/* ======================= Chronomètre ======================= */
+
+function demarrerChrono(){
+    arreterChrono();
+    etat.temps = 0;
+    majHud();
+    chronoId = setInterval(function(){
+        if(!etat || etat.fini) return;
+        etat.temps++;
+        majHud();
+    }, 1000);
+}
+
+function arreterChrono(){
+    if(chronoId){
+        clearInterval(chronoId);
+        chronoId = null;
+    }
+}
+
+/* ======================= Déroulement du jeu ======================= */
+
+function commencer(l, c){
+    etat.commence = true;
+    genererPlateau(l, c);
+    majEntetes();
+    demarrerChrono();
+}
+
+function inonder(l0, c0){
+    let cristaux = 0;
+    const pile = [[l0, c0]];
+    while(pile.length){
+        const pos = pile.pop();
+        const l = pos[0], c = pos[1];
+        const i = l * etat.colonnes + c;
+        const p = etat.plateau[i];
+        if(p.revelee || p.drapeau || p.bombe) continue;
+        p.revelee = true;
+        etat.revelees++;
+        if(p.cristal){
+            cristaux++;
+            etat.sondes++;
+        }
+        majCase(l, c);
+        if(p.voisins === 0){
+            for(const v of voisinsDe(l, c)) pile.push(v);
+        }
+    }
+    return cristaux;
+}
+
+function ouvrirCase(l, c){
+    if(!etat || etat.fini) return;
+    const i = l * etat.colonnes + c;
+    const avant = etat.plateau[i];
+    if(avant.revelee || avant.drapeau) return;
+
+    if(!etat.commence) commencer(l, c);
+
+    const p = etat.plateau[i];
+    if(p.bombe){
+        toucherBombe(l, c);
+        return;
+    }
+    const cristaux = inonder(l, c);
+    apresOuverture(cristaux, false);
+}
+
+function apresOuverture(cristaux, parSonde){
+    majHud();
+    if(parSonde){
+        let txt = '🔎 La sonde magique a révélé une case sûre';
+        if(cristaux > 0){
+            txt += ' et ramassé ' + cristaux + ' cristal' + (cristaux > 1 ? 'x' : '') +
+                   ' de pouvoir (+' + cristaux + ' sonde' + (cristaux > 1 ? 's' : '') + ')';
+        }
+        message(txt + ' !', 'info');
+    }else if(cristaux > 0){
+        const s = cristaux > 1 ? 's' : '';
+        message('💎 Cristal' + s + ' de pouvoir ramassé' + s + ' ! +' + cristaux +
+                ' sonde' + s + ' magique' + s + ' — utilise-la avec le bouton 🔎 Sonde.', 'bon');
+    }
+    verifierVictoire();
+}
+
+function verifierVictoire(){
+    if(!etat || etat.fini || !etat.commence) return;
+    if(etat.revelees >= etat.lignes * etat.colonnes - etat.bombes){
+        terminer(true);
+    }
+}
+
+function basculerDrapeau(l, c){
+    if(!etat || etat.fini) return;
+    if(!etat.commence){
+        message("Ouvre d'abord une case pour commencer la partie 😉", 'info');
+        return;
+    }
+    const p = etat.plateau[l * etat.colonnes + c];
+    if(p.revelee) return;
+    p.drapeau = !p.drapeau;
+    etat.drapeaux += p.drapeau ? 1 : -1;
+    majCase(l, c);
+    majEntetes();
+    majHud();
+}
+
+function toucherBombe(l, c){
+    const p = etat.plateau[l * etat.colonnes + c];
+    if(etat.bouclier){
+        etat.bouclier = false;
+        p.drapeau = true;
+        etat.drapeaux++;
+        majCase(l, c);
+        majEntetes();
+        majHud();
+        message("🛡️ Ton bouclier féerique a absorbé l'explosion ! Le cristal instable est désamorcé et marqué d'un drapeau.", 'bon');
+        verifierVictoire();
+        return;
+    }
+    p.explosee = true;
+    terminer(false);
+}
+
+function chorder(l, c){
+    if(!etat || etat.fini || !etat.commence) return;
+    const p = etat.plateau[l * etat.colonnes + c];
+    if(!p.revelee || p.voisins === 0) return;
+
+    const v = voisinsDe(l, c);
+    let drapeaux = 0;
+    for(const pos of v){
+        if(etat.plateau[pos[0] * etat.colonnes + pos[1]].drapeau) drapeaux++;
+    }
+    if(drapeaux !== p.voisins) return;
+
+    let cristaux = 0;
+    for(const pos of v){
+        if(etat.fini) break;
+        const q = etat.plateau[pos[0] * etat.colonnes + pos[1]];
+        if(q.revelee || q.drapeau) continue;
+        if(q.bombe){
+            toucherBombe(pos[0], pos[1]);
+            continue;
+        }
+        cristaux += inonder(pos[0], pos[1]);
+    }
+    if(!etat.fini) apresOuverture(cristaux, false);
+}
+
+function utiliserSonde(){
+    if(!etat || etat.fini || !etat.commence || etat.sondes <= 0) return;
+
+    const cachees = [];
+    const zeros = [];
+    for(let l = 0; l < etat.lignes; l++){
+        for(let c = 0; c < etat.colonnes; c++){
+            const p = etat.plateau[l * etat.colonnes + c];
+            if(p.revelee || p.drapeau || p.bombe) continue;
+            cachees.push([l, c]);
+            if(p.voisins === 0) zeros.push([l, c]);
+        }
+    }
+    if(!cachees.length) return;
+
+    const bassin = zeros.length ? zeros : cachees;
+    const choix = bassin[Math.floor(Math.random() * bassin.length)];
+    etat.sondes--;
+    const cristaux = inonder(choix[0], choix[1]);
+    apresOuverture(cristaux, true);
+}
+
+function terminer(gagne){
+    etat.fini = true;
+    etat.gagne = gagne;
+    arreterChrono();
+
+    if(gagne){
+        for(const p of etat.plateau){
+            if(p.bombe && !p.drapeau){
+                p.drapeau = true;
+                etat.drapeaux++;
+            }
+        }
+    }else{
+        for(const p of etat.plateau){
+            if(p.bombe && !p.drapeau && !p.explosee) p.montree = true;
+            else if(!p.bombe && p.drapeau) p.erreur = true;
+        }
+    }
+
+    majToutLePlateau();
+    majEntetes();
+    majHud();
+
+    if(gagne){
+        let fin = '🏆 Bravo ! Tous les cristaux instables sont neutralisés en ' + formatTemps(etat.temps) + '.';
+        if(modeClassique()){
+            const ancien = records[etat.niveau];
+            if(ancien == null || etat.temps < ancien){
+                records[etat.niveau] = etat.temps;
+                ecrireRecords();
+                fin += ' 🏆 Nouveau record !';
+            }else{
+                fin += ' Record à battre : ' + formatTemps(ancien) + '.';
+            }
+        }else{
+            fin += ' (Les records ne comptent que sans option magique.)';
+        }
+        majHud();
+        message(fin, 'victoire');
+    }else{
+        const textes = [
+            "💥 Boum ! Un cristal instable a explosé. Respire et réessaie, tu vas y arriver !",
+            "💥 Aïe ! Ce cristal était piégé. Regarde les nombres autour et retente ta chance !",
+            "💥 Crac ! Le cristal a éclaté. Un nouveau champ de cristaux t'attend !"
+        ];
+        message(textes[Math.floor(Math.random() * textes.length)], 'defaite');
+    }
+}
+
+/* ======================= Événements des cases ======================= */
+
+function coordonnees(i){
+    return [Math.floor(i / etat.colonnes), i % etat.colonnes];
+}
+
+function attacherEvenements(el, i){
+    el.addEventListener('click', function(){
+        if(appuiLong){
+            appuiLong = false;
+            return;
+        }
+        if(!etat || etat.fini) return;
+        const pos = coordonnees(i);
+        const p = etat.plateau[i];
+        if(modeDrapeau){
+            if(!p.revelee) basculerDrapeau(pos[0], pos[1]);
+            return;
+        }
+        if(p.revelee) return;
+        ouvrirCase(pos[0], pos[1]);
+    });
+
+    el.addEventListener('contextmenu', function(ev){
+        ev.preventDefault();
+        if(!etat || etat.fini) return;
+        const pos = coordonnees(i);
+        basculerDrapeau(pos[0], pos[1]);
+    });
+
+    el.addEventListener('dblclick', function(){
+        if(!etat || etat.fini) return;
+        const pos = coordonnees(i);
+        chorder(pos[0], pos[1]);
+    });
+
+    el.addEventListener('pointerdown', function(ev){
+        if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+        appuiLong = false;
+        clearTimeout(appuiTimer);
+        const pos = coordonnees(i);
+        appuiTimer = setTimeout(function(){
+            appuiLong = true;
+            if(navigator.vibrate) navigator.vibrate(25);
+            basculerDrapeau(pos[0], pos[1]);
+        }, 450);
+    });
+    const stopperAppui = function(){ clearTimeout(appuiTimer); };
+    el.addEventListener('pointerup', stopperAppui);
+    el.addEventListener('pointerleave', stopperAppui);
+    el.addEventListener('pointercancel', stopperAppui);
+}
+
+/* ======================= Nouvelle partie ======================= */
+
+function nouvellePartie(){
+    arreterChrono();
+    const n = NIVEAUX[etatNiveau];
+    etat = {
+        niveau: etatNiveau,
+        lignes: n.lignes,
+        colonnes: n.colonnes,
+        bombes: n.bombes,
+        options: Object.assign({}, optionsVoulues),
+        plateau: [],
+        commence: false,
+        fini: false,
+        gagne: false,
+        bouclier: true,
+        sondes: 0,
+        drapeaux: 0,
+        revelees: 0,
+        temps: 0
+    };
+    const total = etat.lignes * etat.colonnes;
+    for(let i = 0; i < total; i++){
+        etat.plateau.push({
+            bombe:false, revelee:false, drapeau:false, voisins:0,
+            cristal:false, explosee:false, montree:false, erreur:false
+        });
+    }
+
+    construirePlateau();
+    majEntetes();
+    majHud();
+
+    let txt = "Clique sur une case pour commencer : le premier clic est toujours sans danger !";
+    if(etat.options.bouclier) txt = "🛡️ Bouclier féerique actif. " + txt;
+    if(etat.options.radar) txt += " Le radar du sorcier s'allume au premier clic.";
+    if(etat.options.cristaux) txt += " Ramasse les 💎 pour gagner des sondes.";
+    if(etat.options.jumeaux) txt += " Les cristaux instables vont par paires collées !";
+    message(txt, 'info');
+}
+
+/* ======================= Contrôles ======================= */
+
+function majBoutonsNiveaux(){
+    document.querySelectorAll('#barre-niveaux .choix').forEach(function(b){
+        b.setAttribute('aria-pressed', b.dataset.niveau === etatNiveau ? 'true' : 'false');
+    });
+}
+
+function construireControles(){
+    const barreNiveaux = $('barre-niveaux');
+    for(const cle of ORDRE_NIVEAUX){
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choix';
+        b.textContent = NIVEAUX[cle].nom;
+        b.dataset.niveau = cle;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function(){
+            if(etatNiveau === cle) return;
+            etatNiveau = cle;
+            majBoutonsNiveaux();
+            nouvellePartie();
+        });
+        barreNiveaux.appendChild(b);
+    }
+    majBoutonsNiveaux();
+
+    const barreOptions = $('barre-options');
+    for(const cle of Object.keys(OPTIONS)){
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choix';
+        b.textContent = OPTIONS[cle];
+        b.dataset.option = cle;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function(){
+            optionsVoulues[cle] = !optionsVoulues[cle];
+            b.setAttribute('aria-pressed', optionsVoulues[cle] ? 'true' : 'false');
+            nouvellePartie();
+        });
+        barreOptions.appendChild(b);
+    }
+}
+
+boutonRejouer.addEventListener('click', nouvellePartie);
+boutonSonde.addEventListener('click', utiliserSonde);
+
+boutonDrapeau.addEventListener('click', function(){
+    modeDrapeau = !modeDrapeau;
+    boutonDrapeau.setAttribute('aria-pressed', modeDrapeau ? 'true' : 'false');
+    boutonDrapeau.textContent = modeDrapeau ? '🚩 Drapeau activé' : '🚩 Mode drapeau';
+    if(!etat || !etat.fini){
+        message(modeDrapeau
+            ? "🚩 Mode drapeau : clique sur une case pour poser ou retirer un drapeau."
+            : "⛏️ Mode pelle : clique sur une case pour l'ouvrir.", 'info');
+    }
+});
+
+boutonRegles.addEventListener('click', function(){
+    const ouvert = panneauRegles.hidden;
+    panneauRegles.hidden = !ouvert;
+    boutonRegles.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    boutonRegles.textContent = ouvert ? '📖 Masquer les règles' : '📖 Règles du jeu';
+    if(ouvert) panneauRegles.scrollIntoView({behavior:'smooth', block:'nearest'});
+});
+
+window.addEventListener('resize', ajusterTaille);
+
+/* ======================= Démarrage ======================= */
+
+construireControles();
+nouvellePartie();
+
+window.DemineurMagique = {
+    etat: function(){ return etat; },
+    nouvellePartie: nouvellePartie,
+    optionsVoulues: optionsVoulues
+};
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le Snake des Boissons">
+  <title>Le Snake des Boissons</title>
+  <defs>
+    <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdefff"/>
+      <stop offset=".5" stop-color="#e6fff4"/>
+      <stop offset="1" stop-color="#c4f5d9"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <path id="etincelle" d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z"/>
+
+    <!-- Segment du serpent (42x42) -->
+    <g id="seg">
+      <rect width="42" height="42" rx="14" fill="currentColor"/>
+      <rect x="7" y="5" width="28" height="10" rx="5" fill="#ffffff" opacity=".22"/>
+    </g>
+
+    <!-- Gobelet avec paille -->
+    <g id="gobelet">
+      <path d="M 8 -34 L 18 -66 L 25 -64 L 15 -32 Z" fill="#ff6b9d"/>
+      <path d="M -22 -28 L 22 -28 L 16 26 Q 0 34 -16 26 Z" fill="currentColor"/>
+      <path d="M -22 -28 L 22 -28 L 20 -15 L -20 -15 Z" fill="#ffffff" opacity=".3"/>
+      <circle cx="-7" cy="0" r="4.5" fill="#ffffff" opacity=".35"/>
+      <circle cx="4" cy="10" r="3.5" fill="#ffffff" opacity=".3"/>
+      <circle cx="-1" cy="-8" r="2.8" fill="#ffffff" opacity=".3"/>
+      <rect x="-25" y="-36" width="50" height="9" rx="4.5" fill="#ffffff" opacity=".95"/>
+    </g>
+
+    <!-- Bubble tea -->
+    <g id="bubbletea">
+      <path d="M 10 -38 L 22 -72 L 29 -70 L 17 -36 Z" fill="#ffd43b"/>
+      <path d="M -23 -30 L 23 -30 L 17 26 Q 0 34 -17 26 Z" fill="currentColor"/>
+      <path d="M -23 -30 L 23 -30 L 21 -18 L -21 -18 Z" fill="#ffffff" opacity=".28"/>
+      <circle cx="-9" cy="18" r="5.2" fill="#3b2a4a" opacity=".78"/>
+      <circle cx="2" cy="22" r="5.2" fill="#3b2a4a" opacity=".78"/>
+      <circle cx="11" cy="14" r="4.6" fill="#3b2a4a" opacity=".78"/>
+      <circle cx="-1" cy="9" r="4.6" fill="#3b2a4a" opacity=".72"/>
+      <path d="M -25 -42 Q 0 -54 25 -42 L 23 -30 L -23 -30 Z" fill="#ffffff" opacity=".95"/>
+    </g>
+
+    <!-- Cocktail -->
+    <g id="cocktail">
+      <path d="M -4 -32 L 16 -62 L 22 -59 L 3 -29 Z" fill="#20c997"/>
+      <path d="M -30 -30 L 30 -30 L 2 4 L -2 4 Z" fill="currentColor"/>
+      <path d="M -30 -30 L 30 -30 L 24 -22 L -24 -22 Z" fill="#ffffff" opacity=".32"/>
+      <rect x="-3" y="4" width="6" height="30" rx="3" fill="#ffffff" opacity=".9"/>
+      <ellipse cx="0" cy="36" rx="20" ry="6" fill="#ffffff" opacity=".9"/>
+      <circle cx="-12" cy="-24" r="7.5" fill="#ff4d6d"/>
+      <circle cx="-12" cy="-24" r="7.5" fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".75"/>
+    </g>
+
+    <!-- Bulle de soda -->
+    <g id="bulle">
+      <circle r="10" fill="#ffffff" fill-opacity=".28" stroke="#ffffff" stroke-opacity=".75" stroke-width="3"/>
+      <circle cx="-3.5" cy="-3.5" r="2.6" fill="#ffffff" opacity=".85"/>
+    </g>
+  </defs>
+
+  <!-- Fond -->
+  <rect width="1200" height="750" fill="url(#fond)"/>
+  <circle cx="250" cy="140" r="300" fill="url(#halo)"/>
+  <circle cx="980" cy="560" r="340" fill="url(#halo)"/>
+  <circle cx="820" cy="120" r="160" fill="#ffffff" opacity=".22"/>
+  <circle cx="140" cy="560" r="190" fill="#ffffff" opacity=".2"/>
+
+  <!-- Bulles d'air -->
+  <g>
+    <use href="#bulle" transform="translate(110 320) scale(1.5)"/>
+    <use href="#bulle" transform="translate(66 440) scale(.9)"/>
+    <use href="#bulle" transform="translate(1140 300) scale(1.3)"/>
+    <use href="#bulle" transform="translate(1160 620) scale(.85)"/>
+    <use href="#bulle" transform="translate(220 668) scale(1.1)"/>
+    <use href="#bulle" transform="translate(360 64) scale(.8)"/>
+    <use href="#bulle" transform="translate(880 58) scale(1.05)"/>
+    <use href="#bulle" transform="translate(640 706) scale(1.2)"/>
+    <use href="#bulle" transform="translate(1010 700) scale(.75)"/>
+    <use href="#bulle" transform="translate(1100 130) scale(.7)"/>
+    <use href="#bulle" transform="translate(40 600) scale(.65)"/>
+  </g>
+
+  <!-- Tranche de citron -->
+  <g transform="translate(104 108)">
+    <circle r="56" fill="#ffe066"/>
+    <circle r="56" fill="none" stroke="#ffd43b" stroke-width="9"/>
+    <circle r="43" fill="#fff8d6"/>
+    <g stroke="#ffe066" stroke-width="5" stroke-linecap="round">
+      <path d="M 0 -43 L 0 -9"/>
+      <path d="M 0 43 L 0 9"/>
+      <path d="M -43 0 L -9 0"/>
+      <path d="M 43 0 L 9 0"/>
+      <path d="M -30 -30 L -7 -7"/>
+      <path d="M 30 30 L 7 7"/>
+      <path d="M 30 -30 L 7 -7"/>
+      <path d="M -30 30 L -7 7"/>
+    </g>
+    <circle r="7" fill="#fff8d6"/>
+    <path d="M 34 -44 Q 62 -70 88 -50 Q 66 -26 34 -44 Z" fill="#5fd39a"/>
+    <path d="M 38 -44 Q 60 -52 78 -48" fill="none" stroke="#2fae76" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Vagues au sol -->
+  <path d="M 0 694 Q 150 664 300 694 T 600 694 T 900 694 T 1200 694 L 1200 750 L 0 750 Z" fill="#b6f0d0" opacity=".75"/>
+  <path d="M 0 720 Q 150 696 300 720 T 600 720 T 900 720 T 1200 720 L 1200 750 L 0 750 Z" fill="#97e7bf" opacity=".85"/>
+
+  <!-- Boissons -->
+  <g>
+    <ellipse cx="1083" cy="464" rx="40" ry="10" fill="#0b7a5a" opacity=".12"/>
+    <use href="#gobelet" transform="translate(1083 424) scale(1.2)" color="#ff7a59"/>
+
+    <ellipse cx="301" cy="312" rx="34" ry="9" fill="#0b7a5a" opacity=".12"/>
+    <use href="#gobelet" transform="translate(301 276) scale(1.1)" color="#ffb703"/>
+
+    <ellipse cx="715" cy="266" rx="36" ry="9" fill="#0b7a5a" opacity=".12"/>
+    <use href="#bubbletea" transform="translate(715 232) scale(1.15)" color="#f4a261"/>
+
+    <ellipse cx="945" cy="228" rx="32" ry="8" fill="#0b7a5a" opacity=".12"/>
+    <use href="#cocktail" transform="translate(945 190) scale(1.1)" color="#ff6b9d"/>
+  </g>
+
+  <!-- Serpent (queue -> tête) -->
+  <g>
+    <use href="#seg" transform="translate(188 492)" color="#7ee4c8"/>
+    <use href="#seg" transform="translate(234 492)" color="#7ee4c8"/>
+    <use href="#seg" transform="translate(280 492)" color="#5adcba"/>
+    <use href="#seg" transform="translate(326 492)" color="#5adcba"/>
+    <use href="#seg" transform="translate(372 492)" color="#5adcba"/>
+    <use href="#seg" transform="translate(372 446)" color="#5adcba"/>
+    <use href="#seg" transform="translate(372 400)" color="#3ad3aa"/>
+    <use href="#seg" transform="translate(418 400)" color="#3ad3aa"/>
+    <use href="#seg" transform="translate(464 400)" color="#3ad3aa"/>
+    <use href="#seg" transform="translate(510 400)" color="#3ad3aa"/>
+    <use href="#seg" transform="translate(556 400)" color="#22c79a"/>
+    <use href="#seg" transform="translate(556 446)" color="#22c79a"/>
+    <use href="#seg" transform="translate(556 492)" color="#22c79a"/>
+    <use href="#seg" transform="translate(556 538)" color="#22c79a"/>
+    <use href="#seg" transform="translate(602 538)" color="#15b98a"/>
+    <use href="#seg" transform="translate(648 538)" color="#15b98a"/>
+    <use href="#seg" transform="translate(694 538)" color="#15b98a"/>
+    <use href="#seg" transform="translate(740 538)" color="#15b98a"/>
+    <use href="#seg" transform="translate(786 538)" color="#0fa97c"/>
+    <use href="#seg" transform="translate(786 492)" color="#0fa97c"/>
+    <use href="#seg" transform="translate(786 446)" color="#0fa97c"/>
+    <use href="#seg" transform="translate(786 400)" color="#0fa97c"/>
+    <use href="#seg" transform="translate(832 400)" color="#0b9a70"/>
+    <use href="#seg" transform="translate(878 400)" color="#0b9a70"/>
+    <use href="#seg" transform="translate(924 400)" color="#0b9a70"/>
+    <use href="#seg" transform="translate(970 400)" color="#0b9a70"/>
+  </g>
+
+  <!-- Tête du serpent -->
+  <g>
+    <path d="M 1012 421 L 1026 421 M 1026 421 L 1035 413 M 1026 421 L 1035 429" fill="none" stroke="#ff4d6d" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1000" cy="412" r="6.5" fill="#ffffff"/>
+    <circle cx="1000" cy="430" r="6.5" fill="#ffffff"/>
+    <circle cx="1003" cy="412" r="3.2" fill="#12352c"/>
+    <circle cx="1003" cy="430" r="3.2" fill="#12352c"/>
+  </g>
+
+  <!-- Étincelles -->
+  <g fill="#ffffff">
+    <use href="#etincelle" transform="translate(1090 356) scale(.75)" opacity=".95"/>
+    <use href="#etincelle" transform="translate(1046 478) scale(.45)" opacity=".85"/>
+    <use href="#etincelle" transform="translate(306 226) scale(.6)" opacity=".9"/>
+    <use href="#etincelle" transform="translate(726 178) scale(.55)" opacity=".9"/>
+    <use href="#etincelle" transform="translate(956 132) scale(.6)" opacity=".9"/>
+    <use href="#etincelle" transform="translate(844 300) scale(.42)" opacity=".8"/>
+    <use href="#etincelle" transform="translate(470 320) scale(.5)" opacity=".8"/>
+    <use href="#etincelle" transform="translate(150 250) scale(.5)" opacity=".8"/>
+    <use href="#etincelle" transform="translate(1120 520) scale(.5)" opacity=".8"/>
+  </g>
+  <g fill="#ffd43b">
+    <use href="#etincelle" transform="translate(1074 336) scale(.4)" opacity=".95"/>
+    <use href="#etincelle" transform="translate(292 244) scale(.35)" opacity=".9"/>
+    <use href="#etincelle" transform="translate(700 168) scale(.32)" opacity=".9"/>
+  </g>
+</svg>

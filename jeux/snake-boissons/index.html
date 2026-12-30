@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Snake des Boissons</title>
+<style>
+:root{
+    --vert:#0ca678;
+    --vert-fonce:#0b7a5a;
+    --menthe:#20c997;
+    --orange:#ff7a59;
+    --jaune:#ffd43b;
+    --encre:#12352c;
+    --carte:rgba(255,255,255,.74);
+    --bord:rgba(18,53,44,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+[hidden]{display:none !important}
+body{
+    font-family:'Trebuchet MS','Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding:14px 12px 30px;
+    text-align:center;
+    color:var(--encre);
+    background:
+        radial-gradient(circle at 12% 6%, rgba(255,212,59,.38), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(255,122,89,.22), transparent 38%),
+        radial-gradient(circle at 50% 108%, rgba(32,201,151,.38), transparent 48%),
+        linear-gradient(180deg,#e8f9ff 0%, #f2fff7 55%, #e3fbef 100%);
+    background-attachment:fixed;
+    -webkit-tap-highlight-color:transparent;
+}
+h1{
+    margin:4px 0 2px;
+    font-size:clamp(22px,4.2vw,36px);
+    color:var(--vert-fonce);
+    text-shadow:0 2px 0 rgba(255,255,255,.85), 0 0 20px rgba(32,201,151,.35);
+    letter-spacing:.3px;
+}
+.sous-titre{
+    margin:0 auto 12px;
+    max-width:640px;
+    font-size:clamp(13px,1.7vw,16px);
+    color:#2c5a4b;
+    opacity:.92;
+}
+
+/* ---- HUD ---- */
+.hud{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:0 auto 12px;
+}
+.puce{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:15px;
+    background:var(--carte);
+    border:1px solid var(--bord);
+    border-radius:999px;
+    padding:6px 14px;
+    box-shadow:0 3px 0 rgba(18,53,44,.07);
+}
+.puce b{color:var(--vert-fonce);font-variant-numeric:tabular-nums}
+
+/* ---- scène ---- */
+.scene{
+    position:relative;
+    display:inline-block;
+    line-height:0;
+}
+canvas{
+    display:block;
+    border-radius:22px;
+    border:3px solid #ffffff;
+    background:#dff5e8;
+    box-shadow:0 14px 30px rgba(12,90,70,.18);
+    touch-action:none;
+}
+.voile{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:18px;
+    border-radius:22px;
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
+    line-height:1.35;
+}
+.voile-titre{
+    font-size:clamp(24px,5vw,34px);
+    font-weight:bold;
+    color:var(--vert-fonce);
+}
+.voile-texte{
+    margin:0;
+    max-width:320px;
+    font-size:clamp(14px,2.2vw,17px);
+    color:#2c5a4b;
+}
+
+/* ---- boutons ---- */
+.btn{
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    color:var(--encre);
+    background:#ffffff;
+    border:2px solid var(--bord);
+    border-radius:999px;
+    padding:8px 15px;
+    box-shadow:0 4px 0 rgba(18,53,44,.12);
+    transition:transform .12s, box-shadow .12s, background .2s;
+}
+.btn:hover{background:#f3fff9;transform:translateY(-1px);box-shadow:0 5px 0 rgba(18,53,44,.12)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(18,53,44,.12)}
+.btn.primaire{
+    background:linear-gradient(180deg,#2fd6a5,#0ca678);
+    color:#ffffff;
+    border-color:#0b8f6a;
+    font-weight:bold;
+    box-shadow:0 4px 0 #077a5a;
+}
+.btn.primaire:hover{background:linear-gradient(180deg,#45e0b2,#0fa878)}
+.btn:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+
+.barre{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:14px auto 0;
+    max-width:640px;
+}
+
+/* ---- croix directionnelle ---- */
+.bas{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    justify-content:center;
+    align-items:center;
+    margin:14px auto 0;
+}
+.croix{
+    display:grid;
+    grid-template-areas:
+        ". haut ."
+        "gauche . droite"
+        ". bas .";
+    gap:6px;
+}
+.croix button{
+    width:56px;
+    height:48px;
+    font-size:19px;
+    line-height:1;
+    cursor:pointer;
+    color:var(--vert-fonce);
+    background:#ffffff;
+    border:2px solid var(--bord);
+    border-radius:14px;
+    box-shadow:0 4px 0 rgba(18,53,44,.14);
+    transition:transform .1s, box-shadow .1s, background .15s;
+    font-family:inherit;
+    touch-action:manipulation;
+}
+.croix button:hover{background:#eafff5}
+.croix button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(18,53,44,.14);background:#d5fbe9}
+.croix button:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.croix [data-dir="haut"]{grid-area:haut}
+.croix [data-dir="gauche"]{grid-area:gauche}
+.croix [data-dir="bas"]{grid-area:bas}
+.croix [data-dir="droite"]{grid-area:droite}
+
+/* ---- règles ---- */
+#regles{
+    max-width:820px;
+    margin:20px auto 0;
+    text-align:left;
+    background:rgba(255,255,255,.78);
+    border:1px solid var(--bord);
+    border-radius:18px;
+    padding:18px 22px 22px;
+    line-height:1.55;
+    font-size:15px;
+    box-shadow:0 8px 24px rgba(12,90,70,.10);
+}
+#regles h2{color:var(--vert-fonce);font-size:19px;margin:18px 0 8px}
+#regles h2:first-child{margin-top:0}
+#regles ul{padding-left:22px;margin:0}
+#regles li{margin-bottom:6px}
+#regles kbd{
+    display:inline-block;
+    padding:1px 7px;
+    border-radius:6px;
+    background:#e9fff5;
+    border:1px solid rgba(12,166,120,.35);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>🥤 Le Snake des Boissons 🥤</h1>
+<p class="sous-titre">Guide le serpent gourmand et fais-lui boire un maximum de boissons… sans mordre les murs ni sa propre queue !</p>
+
+<div class="hud">
+    <span class="puce">🥤 Score <b id="score">0</b></span>
+    <span class="puce">🏆 Record <b id="record">0</b></span>
+    <span class="puce">⚡ Niveau <b id="niveau">1</b></span>
+</div>
+
+<div class="scene">
+    <canvas id="terrain" width="540" height="540" aria-label="Terrain du jeu"></canvas>
+    <div class="voile" id="voile">
+        <div class="voile-titre" id="voile-titre">🐍 Prêt ?</div>
+        <p class="voile-texte" id="voile-texte">Appuie sur une flèche ou glisse ton doigt pour commencer.</p>
+        <button type="button" class="btn primaire" id="voile-bouton">▶️ Commencer</button>
+    </div>
+</div>
+
+<div class="bas">
+    <div class="croix" aria-label="Flèches de direction">
+        <button type="button" data-dir="haut" aria-label="Haut">▲</button>
+        <button type="button" data-dir="gauche" aria-label="Gauche">◀</button>
+        <button type="button" data-dir="bas" aria-label="Bas">▼</button>
+        <button type="button" data-dir="droite" aria-label="Droite">▶</button>
+    </div>
+    <div class="barre" style="margin:0; max-width:340px;">
+        <button type="button" class="btn" id="bouton-pause">⏸️ Pause</button>
+        <button type="button" class="btn primaire" id="bouton-rejouer">🔄 Rejouer</button>
+        <button type="button" class="btn" id="bouton-son">🔊 Son</button>
+        <button type="button" class="btn" id="bouton-regles">📖 Règles</button>
+    </div>
+</div>
+
+<section id="regles" hidden>
+    <h2>📜 Comment jouer</h2>
+    <ul>
+        <li>Le serpent avance tout seul : tu choisis seulement sa direction.</li>
+        <li>Fais-lui manger les boissons 🥤 🧃 🥛 🧋 🍹 pour marquer des points et l'allonger. Chaque boisson a sa valeur : soda, jus et lait = 10 points, bubble tea = 15 points, cocktail = 20 points.</li>
+        <li>De temps en temps, une <b>boisson magique</b> ✨ apparaît : elle vaut <b>50 points</b> mais disparaît au bout de quelques secondes. Fonce !</li>
+        <li>Plus tu manges, plus le serpent accélère : un niveau tous les 4 repas.</li>
+        <li>Si tu touches un mur ou si le serpent mord sa propre queue, la partie est terminée.</li>
+        <li>Ton meilleur score est enregistré sur cet appareil. 🏆</li>
+    </ul>
+    <h2>🎮 Les commandes</h2>
+    <ul>
+        <li>Clavier : flèches <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> ou <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> (ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>).</li>
+        <li>Espace : pause. Entrée : recommencer.</li>
+        <li>Tactile : glisse ton doigt sur le terrain ou utilise les boutons ▲ ◀ ▼ ▶.</li>
+    </ul>
+</section>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= Configuration ======================= */
+
+const COLS = 18;
+const ROWS = 18;
+const PAS_DEPART = 170;     // ms par déplacement
+const PAS_MIN = 75;
+const ACCELERATION = 4;     // ms gagnés par boisson mangée
+const BONUS_TOUS_LES = 4;   // une boisson magique tous les 4 repas
+const BONUS_DUREE = 6500;   // ms
+
+const BOISSONS = [
+    { emoji:'🥤', nom:'Soda',       points:10, poids:3 },
+    { emoji:'🧃', nom:'Jus',        points:10, poids:3 },
+    { emoji:'🥛', nom:'Lait',       points:10, poids:2 },
+    { emoji:'🧋', nom:'Bubble tea', points:15, poids:2 },
+    { emoji:'🍹', nom:'Cocktail',   points:20, poids:1 }
+];
+const BOISSONS_PONDEREES = [];
+for(const b of BOISSONS){
+    for(let i = 0; i < b.poids; i++) BOISSONS_PONDEREES.push(b);
+}
+
+const CLE_RECORD = 'snake-boissons-record';
+const CLE_SON = 'snake-boissons-son';
+
+/* ======================= Éléments ======================= */
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('terrain');
+const ctx = canvas.getContext('2d');
+const voile = $('voile');
+const voileTitre = $('voile-titre');
+const voileTexte = $('voile-texte');
+const voileBouton = $('voile-bouton');
+const elScore = $('score');
+const elRecord = $('record');
+const elNiveau = $('niveau');
+const boutonPause = $('bouton-pause');
+const boutonRejouer = $('bouton-rejouer');
+const boutonSon = $('bouton-son');
+const boutonRegles = $('bouton-regles');
+const panneauRegles = $('regles');
+
+/* ======================= État ======================= */
+
+let etat = null;
+let tailleCellule = 28;
+let dpr = 1;
+let modeVoile = 'pret';
+let record = lireNombre(CLE_RECORD);
+let sonActif = lireBooleen(CLE_SON, true);
+let audioCtx = null;
+let dernierTick = 0;
+
+/* ======================= Utilitaires ======================= */
+
+function lireNombre(cle){
+    try{
+        const v = parseInt(localStorage.getItem(cle), 10);
+        return isNaN(v) ? 0 : v;
+    }catch(e){ return 0; }
+}
+
+function ecrireNombre(cle, valeur){
+    try{ localStorage.setItem(cle, String(valeur)); }catch(e){}
+}
+
+function lireBooleen(cle, defaut){
+    try{
+        const v = localStorage.getItem(cle);
+        return v === null ? defaut : v === '1';
+    }catch(e){ return defaut; }
+}
+
+function ecrireBooleen(cle, valeur){
+    try{ localStorage.setItem(cle, valeur ? '1' : '0'); }catch(e){}
+}
+
+function hazard(n){
+    return Math.floor(Math.random() * n);
+}
+
+/* ======================= Son ======================= */
+
+function assurerAudio(){
+    if(!sonActif) return null;
+    try{
+        if(!audioCtx){
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if(!Ctx) return null;
+            audioCtx = new Ctx();
+        }
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }catch(e){
+        return null;
+    }
+}
+
+function bip(freq, duree, type, volume, decalage){
+    const ac = assurerAudio();
+    if(!ac) return;
+    try{
+        const t0 = ac.currentTime + (decalage || 0);
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(volume || 0.07, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t0);
+        o.stop(t0 + duree + 0.03);
+    }catch(e){}
+}
+
+function jouerSon(type){
+    if(!sonActif) return;
+    if(type === 'manger'){
+        bip(660, 0.09, 'triangle', 0.07);
+        bip(880, 0.10, 'triangle', 0.06, 0.06);
+    }else if(type === 'bonus'){
+        bip(784, 0.10, 'sine', 0.08);
+        bip(988, 0.10, 'sine', 0.08, 0.08);
+        bip(1319, 0.18, 'sine', 0.08, 0.16);
+    }else if(type === 'perdu'){
+        bip(330, 0.20, 'sawtooth', 0.05);
+        bip(220, 0.32, 'sawtooth', 0.05, 0.16);
+    }else if(type === 'clic'){
+        bip(560, 0.05, 'triangle', 0.05);
+    }
+}
+
+function majBoutonSon(){
+    boutonSon.textContent = sonActif ? '🔊 Son' : '🔇 Son coupé';
+    boutonSon.setAttribute('aria-pressed', sonActif ? 'true' : 'false');
+}
+
+/* ======================= Taille du terrain ======================= */
+
+function ajusterTaille(){
+    const dispoLargeur = Math.min(document.documentElement.clientWidth - 26, 620);
+    const dispoHauteur = Math.max(260, window.innerHeight - 360);
+    const cote = Math.min(dispoLargeur, dispoHauteur);
+    tailleCellule = Math.max(16, Math.floor(cote / COLS));
+    const px = tailleCellule * COLS;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = px + 'px';
+    canvas.style.height = px + 'px';
+    canvas.width = Math.round(px * dpr);
+    canvas.height = Math.round(px * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if(etat) dessiner(performance.now());
+}
+
+/* ======================= Cases libres / boissons ======================= */
+
+function occupe(x, y){
+    if(etat.serpent.some(function(s){ return s.x === x && s.y === y; })) return true;
+    if(etat.boisson && etat.boisson.x === x && etat.boisson.y === y) return true;
+    if(etat.bonus && etat.bonus.x === x && etat.bonus.y === y) return true;
+    return false;
+}
+
+function caseLibre(){
+    const libres = [];
+    for(let y = 0; y < ROWS; y++){
+        for(let x = 0; x < COLS; x++){
+            if(!occupe(x, y)) libres.push({x:x, y:y});
+        }
+    }
+    if(!libres.length) return null;
+    return libres[hazard(libres.length)];
+}
+
+function placerBoisson(){
+    const pos = caseLibre();
+    if(!pos){ etat.boisson = null; return; }
+    const modele = BOISSONS_PONDEREES[hazard(BOISSONS_PONDEREES.length)];
+    etat.boisson = { x:pos.x, y:pos.y, emoji:modele.emoji, nom:modele.nom, points:modele.points };
+}
+
+function placerBonus(){
+    const pos = caseLibre();
+    if(!pos) return;
+    etat.bonus = {
+        x:pos.x, y:pos.y, emoji:'🥤', points:50,
+        expire: performance.now() + BONUS_DUREE
+    };
+}
+
+/* ======================= Déroulement ======================= */
+
+function nouvellePartie(){
+    const cx = Math.floor(COLS / 2);
+    const cy = Math.floor(ROWS / 2);
+    etat = {
+        serpent: [{x:cx, y:cy}, {x:cx - 1, y:cy}, {x:cx - 2, y:cy}],
+        dir: {x:1, y:0},
+        dirVoulue: null,
+        boisson: null,
+        bonus: null,
+        score: 0,
+        pas: PAS_DEPART,
+        enCours: false,
+        enPause: false,
+        fini: false,
+        mangees: 0,
+        prochainBonus: BONUS_TOUS_LES,
+        textes: [],
+        particules: []
+    };
+    placerBoisson();
+    majHud();
+    afficherVoile('pret');
+    dessiner(performance.now());
+}
+
+function commencer(dx, dy){
+    if(!etat || etat.fini) return;
+    if(dx || dy){
+        const t = etat.serpent[0];
+        etat.dir = {x:dx, y:dy};
+        etat.serpent = [
+            {x:t.x, y:t.y},
+            {x:t.x - dx, y:t.y - dy},
+            {x:t.x - 2 * dx, y:t.y - 2 * dy}
+        ];
+        etat.dirVoulue = null;
+    }
+    etat.enCours = true;
+    etat.enPause = false;
+    dernierTick = performance.now();
+    cacherVoile();
+    assurerAudio();
+    jouerSon('clic');
+    majBoutonPause();
+}
+
+function tourner(dx, dy){
+    if(!etat || etat.fini) return;
+    if(!etat.enCours){
+        commencer(dx, dy);
+        return;
+    }
+    if(etat.enPause) return;
+    const ref = etat.dirVoulue || etat.dir;
+    if(ref.x === dx && ref.y === dy) return;
+    if(ref.x === -dx && ref.y === -dy) return;
+    etat.dirVoulue = {x:dx, y:dy};
+}
+
+function basculerPause(){
+    if(!etat || !etat.enCours || etat.fini) return;
+    etat.enPause = !etat.enPause;
+    if(etat.enPause){
+        afficherVoile('pause');
+    }else{
+        dernierTick = performance.now();
+        cacherVoile();
+    }
+    majBoutonPause();
+}
+
+function majBoutonPause(){
+    boutonPause.textContent = (etat && etat.enPause) ? '▶️ Reprendre' : '⏸️ Pause';
+}
+
+function avancer(){
+    if(etat.dirVoulue){
+        etat.dir = etat.dirVoulue;
+        etat.dirVoulue = null;
+    }
+    const tete = { x: etat.serpent[0].x + etat.dir.x, y: etat.serpent[0].y + etat.dir.y };
+
+    if(tete.x < 0 || tete.x >= COLS || tete.y < 0 || tete.y >= ROWS){
+        perdu('mur');
+        return;
+    }
+    const corps = etat.serpent.slice(0, etat.serpent.length - 1);
+    for(const s of corps){
+        if(s.x === tete.x && s.y === tete.y){
+            perdu('queue');
+            return;
+        }
+    }
+
+    etat.serpent.unshift(tete);
+    let grandi = false;
+    const maintenant = performance.now();
+
+    if(etat.boisson && tete.x === etat.boisson.x && tete.y === etat.boisson.y){
+        grandi = true;
+        etat.score += etat.boisson.points;
+        etat.mangees++;
+        ajouterTexte(tete.x, tete.y, '+' + etat.boisson.points, '#0b7a5a');
+        ajouterParticules(tete.x, tete.y, '#ffd43b');
+        jouerSon('manger');
+        etat.boisson = null;
+        etat.pas = Math.max(PAS_MIN, etat.pas - ACCELERATION);
+        if(etat.mangees >= etat.prochainBonus && !etat.bonus){
+            etat.prochainBonus += BONUS_TOUS_LES;
+            placerBonus();
+            etat.bonus.expire = maintenant + BONUS_DUREE;
+        }
+        placerBoisson();
+    }else if(etat.bonus && tete.x === etat.bonus.x && tete.y === etat.bonus.y){
+        grandi = true;
+        etat.score += etat.bonus.points;
+        ajouterTexte(tete.x, tete.y, '+' + etat.bonus.points, '#e8590c');
+        ajouterParticules(tete.x, tete.y, '#ffd43b');
+        jouerSon('bonus');
+        etat.bonus = null;
+    }
+
+    if(!grandi) etat.serpent.pop();
+    majHud();
+}
+
+function perdu(cause){
+    etat.fini = true;
+    etat.enCours = false;
+    etat.enPause = false;
+    jouerSon('perdu');
+    const nouveauRecord = etat.score > record;
+    if(nouveauRecord){
+        record = etat.score;
+        ecrireNombre(CLE_RECORD, record);
+        majHud();
+    }
+    afficherVoile('perdu', cause, nouveauRecord);
+    majBoutonPause();
+}
+
+/* ======================= Effets ======================= */
+
+function ajouterTexte(cx, cy, texte, couleur){
+    etat.textes.push({ x:cx, y:cy, texte:texte, couleur:couleur, t0:performance.now(), duree:900 });
+}
+
+function ajouterParticules(cx, cy, couleur){
+    for(let i = 0; i < 10; i++){
+        const angle = Math.random() * Math.PI * 2;
+        const vitesse = 1.2 + Math.random() * 2.4;
+        etat.particules.push({
+            x: cx + 0.5, y: cy + 0.5,
+            vx: Math.cos(angle) * vitesse, vy: Math.sin(angle) * vitesse - 1.2,
+            couleur: i % 3 === 0 ? '#ff7a59' : couleur,
+            t0: performance.now(), duree: 650 + Math.random() * 250
+        });
+    }
+}
+
+/* ======================= HUD & voile ======================= */
+
+function majHud(){
+    if(!etat) return;
+    elScore.textContent = etat.score;
+    elRecord.textContent = Math.max(record, etat.score);
+    elNiveau.textContent = 1 + Math.floor(etat.mangees / 4);
+}
+
+function afficherVoile(type, cause, nouveauRecord){
+    modeVoile = type;
+    voile.hidden = false;
+    if(type === 'pret'){
+        voileTitre.textContent = '🐍 Prêt ?';
+        voileTexte.textContent = 'Mange un maximum de boissons ! Flèches, ZQSD ou glisse ton doigt sur le terrain.';
+        voileBouton.textContent = '▶️ Commencer';
+    }else if(type === 'pause'){
+        voileTitre.textContent = '⏸️ En pause';
+        voileTexte.textContent = 'Le serpent t\'attend… Reprends quand tu veux !';
+        voileBouton.textContent = '▶️ Reprendre';
+    }else if(type === 'perdu'){
+        voileTitre.textContent = '💥 Aïe !';
+        voileTexte.textContent = (cause === 'mur' ? 'Tu as foncé dans le mur ! ' : 'Tu t\'es mordu la queue ! ')
+            + 'Score : ' + etat.score + (nouveauRecord ? ' 🏆 Nouveau record !' : '');
+        voileBouton.textContent = '🔄 Rejouer';
+    }
+}
+
+function cacherVoile(){
+    voile.hidden = true;
+}
+
+/* ======================= Dessin ======================= */
+
+function cheminArrondi(x, y, w, h, r){
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+}
+
+function dessinerEmoji(emoji, cx, cy, echelle, alpha){
+    const c = tailleCellule;
+    ctx.save();
+    if(alpha !== undefined) ctx.globalAlpha = alpha;
+    ctx.font = Math.round(c * echelle) + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, (cx + 0.5) * c, (cy + 0.56) * c);
+    ctx.restore();
+}
+
+function dessinerFond(){
+    const c = tailleCellule;
+    const s = c * COLS;
+    for(let y = 0; y < ROWS; y++){
+        for(let x = 0; x < COLS; x++){
+            ctx.fillStyle = ((x + y) % 2 === 0) ? '#e4f9ee' : '#d9f4e4';
+            ctx.fillRect(x * c, y * c, c, c);
+        }
+    }
+    // bordure intérieure douce
+    ctx.save();
+    ctx.strokeStyle = 'rgba(12,166,120,.18)';
+    ctx.lineWidth = 3;
+    cheminArrondi(1.5, 1.5, s - 3, s - 3, 20);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function dessinerBonus(t){
+    const b = etat.bonus;
+    const c = tailleCellule;
+    const cx = (b.x + 0.5) * c;
+    const cy = (b.y + 0.5) * c;
+    const reste = b.expire - t;
+    let alpha = 1;
+    if(reste < 1600) alpha = 0.45 + 0.55 * Math.abs(Math.sin(t / 110));
+    const pulse = 0.86 + 0.14 * Math.sin(t / 160);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, c * 0.95 * pulse);
+    g.addColorStop(0, 'rgba(255,212,59,.9)');
+    g.addColorStop(0.55, 'rgba(255,212,59,.35)');
+    g.addColorStop(1, 'rgba(255,212,59,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, c * 0.95 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    dessinerEmoji(b.emoji, b.x, b.y, 0.8 * pulse + 0.06, alpha);
+    // petites étincelles
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#fff3b0';
+    const rayon = c * 0.5 * pulse;
+    for(let i = 0; i < 3; i++){
+        const a = t / 500 + i * (Math.PI * 2 / 3);
+        const ex = cx + Math.cos(a) * rayon;
+        const ey = cy + Math.sin(a) * rayon;
+        ctx.beginPath();
+        ctx.arc(ex, ey, Math.max(1.5, c * 0.055), 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+function dessinerSerpent(t){
+    const c = tailleCellule;
+    const n = etat.serpent.length;
+    for(let i = n - 1; i >= 0; i--){
+        const seg = etat.serpent[i];
+        const f = n > 1 ? i / (n - 1) : 0;   // 0 = tête, 1 = queue
+        const teinte = Math.round(158 + 18 * f);
+        const lumiere = Math.round(48 - 13 * f);
+        const marge = i === 0 ? c * 0.05 : c * 0.10;
+        ctx.fillStyle = 'hsl(' + teinte + ', 64%, ' + lumiere + '%)';
+        cheminArrondi(seg.x * c + marge, seg.y * c + marge, c - marge * 2, c - marge * 2, c * 0.32);
+        ctx.fill();
+        if(i === 0){
+            // reflet sur la tête
+            ctx.fillStyle = 'rgba(255,255,255,.22)';
+            cheminArrondi(seg.x * c + marge + c * 0.10, seg.y * c + marge + c * 0.08, (c - marge * 2) * 0.55, c * 0.22, c * 0.12);
+            ctx.fill();
+        }
+    }
+    // yeux
+    const tete = etat.serpent[0];
+    const d = etat.dir;
+    const cxx = (tete.x + 0.5) * c;
+    const cyy = (tete.y + 0.5) * c;
+    const perp = { x: -d.y, y: d.x };
+    for(const signe of [-1, 1]){
+        const ox = cxx + perp.x * c * 0.2 * signe + d.x * c * 0.14;
+        const oy = cyy + perp.y * c * 0.2 * signe + d.y * c * 0.14;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ox, oy, c * 0.135, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#12352c';
+        ctx.beginPath();
+        ctx.arc(ox + d.x * c * 0.045, oy + d.y * c * 0.045, c * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+function dessiner(t){
+    if(!etat) return;
+    const c = tailleCellule;
+    ctx.clearRect(0, 0, c * COLS, c * ROWS);
+
+    dessinerFond();
+
+    if(etat.bonus) dessinerBonus(t);
+
+    if(etat.boisson){
+        const rebond = 0.82 + 0.05 * Math.sin(t / 240);
+        dessinerEmoji(etat.boisson.emoji, etat.boisson.x, etat.boisson.y, rebond);
+    }
+
+    dessinerSerpent(t);
+
+    // textes flottants
+    for(let i = etat.textes.length - 1; i >= 0; i--){
+        const tx = etat.textes[i];
+        const p = (t - tx.t0) / tx.duree;
+        if(p >= 1){ etat.textes.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = tx.couleur;
+        ctx.font = 'bold ' + Math.round(c * 0.52) + 'px "Trebuchet MS", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        const px = (tx.x + 0.5) * c;
+        const py = (tx.y + 0.3) * c - p * c * 1.3;
+        ctx.strokeText(tx.texte, px, py);
+        ctx.fillText(tx.texte, px, py);
+        ctx.restore();
+    }
+
+    // particules
+    for(let i = etat.particules.length - 1; i >= 0; i--){
+        const pa = etat.particules[i];
+        const p = (t - pa.t0) / pa.duree;
+        if(p >= 1){ etat.particules.splice(i, 1); continue; }
+        const ecoule = (t - pa.t0) / 1000;
+        const px = (pa.x + pa.vx * ecoule) * c;
+        const py = (pa.y + pa.vy * ecoule + 2.4 * ecoule * ecoule) * c;
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.fillStyle = pa.couleur;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.5, c * 0.09 * (1 - p * 0.5)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+/* ======================= Boucle ======================= */
+
+function boucle(t){
+    requestAnimationFrame(boucle);
+    if(!etat) return;
+    if(etat.enCours && !etat.enPause && !etat.fini){
+        if(t - dernierTick >= etat.pas){
+            dernierTick = t;
+            avancer();
+        }
+        if(etat.bonus && t > etat.bonus.expire){
+            etat.bonus = null;
+        }
+    }
+    dessiner(t);
+}
+
+/* ======================= Commandes ======================= */
+
+window.addEventListener('keydown', function(ev){
+    const k = ev.key;
+    const bas = k.length === 1 ? k.toLowerCase() : k;
+    if(k === 'ArrowUp' || bas === 'w' || bas === 'z'){ ev.preventDefault(); tourner(0, -1); }
+    else if(k === 'ArrowDown' || bas === 's'){ ev.preventDefault(); tourner(0, 1); }
+    else if(k === 'ArrowLeft' || bas === 'a' || bas === 'q'){ ev.preventDefault(); tourner(-1, 0); }
+    else if(k === 'ArrowRight' || bas === 'd'){ ev.preventDefault(); tourner(1, 0); }
+    else if(k === ' '){ ev.preventDefault(); basculerPause(); }
+    else if(k === 'Enter'){
+        ev.preventDefault();
+        if(etat && (etat.fini || !etat.enCours)){
+            nouvellePartie();
+            commencer(1, 0);
+        }
+    }
+});
+
+document.querySelectorAll('.croix button').forEach(function(b){
+    b.addEventListener('click', function(){
+        const d = b.dataset.dir;
+        if(d === 'haut') tourner(0, -1);
+        else if(d === 'bas') tourner(0, 1);
+        else if(d === 'gauche') tourner(-1, 0);
+        else if(d === 'droite') tourner(1, 0);
+    });
+});
+
+// Balayage tactile sur le terrain
+let departTouche = null;
+canvas.addEventListener('touchstart', function(ev){
+    const t = ev.changedTouches[0];
+    departTouche = { x:t.clientX, y:t.clientY };
+}, { passive:true });
+canvas.addEventListener('touchend', function(ev){
+    if(!departTouche) return;
+    const t = ev.changedTouches[0];
+    const dx = t.clientX - departTouche.x;
+    const dy = t.clientY - departTouche.y;
+    departTouche = null;
+    if(Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+    if(Math.abs(dx) > Math.abs(dy)) tourner(dx > 0 ? 1 : -1, 0);
+    else tourner(0, dy > 0 ? 1 : -1);
+}, { passive:true });
+
+voileBouton.addEventListener('click', function(){
+    if(modeVoile === 'pause'){
+        basculerPause();
+    }else if(modeVoile === 'perdu'){
+        nouvellePartie();
+        commencer(1, 0);
+    }else{
+        commencer(0, 0);
+    }
+});
+
+boutonRejouer.addEventListener('click', function(){
+    nouvellePartie();
+    commencer(1, 0);
+});
+
+boutonPause.addEventListener('click', basculerPause);
+
+boutonSon.addEventListener('click', function(){
+    sonActif = !sonActif;
+    ecrireBooleen(CLE_SON, sonActif);
+    majBoutonSon();
+    if(sonActif) jouerSon('clic');
+});
+
+boutonRegles.addEventListener('click', function(){
+    const ouvert = panneauRegles.hidden;
+    panneauRegles.hidden = !ouvert;
+    boutonRegles.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    boutonRegles.textContent = ouvert ? '📖 Masquer les règles' : '📖 Règles';
+    if(ouvert) panneauRegles.scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+
+document.addEventListener('visibilitychange', function(){
+    if(document.hidden && etat && etat.enCours && !etat.enPause && !etat.fini){
+        basculerPause();
+    }
+});
+
+window.addEventListener('resize', ajusterTaille);
+
+/* ======================= Démarrage ======================= */
+
+ajusterTaille();
+nouvellePartie();
+majBoutonSon();
+majBoutonPause();
+requestAnimationFrame(boucle);
+
+window.SnakeBoissons = {
+    etat: function(){ return etat; },
+    tourner: tourner,
+    commencer: commencer,
+    nouvellePartie: nouvellePartie
+};
+
+})();
+</script>
+</body>
+</html>

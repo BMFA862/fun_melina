@@ -23,6 +23,18 @@
       "image": "jeux/demineur/presentation.svg",
       "lien": "jeux/demineur/index.html",
       "description": "Le démineur revisité avec 4 options magiques : bouclier féerique, radar du sorcier, cristaux de pouvoir et gemmes jumelles !"
+    },
+    {
+      "nom": "Le Snake des Boissons",
+      "image": "jeux/snake-boissons/presentation.svg",
+      "lien": "jeux/snake-boissons/index.html",
+      "description": "Guide le serpent gourmand et fais-lui boire un maximum de boissons sans mordre les murs ni sa queue !"
+    },
+    {
+      "nom": "Le Mixologue",
+      "image": "jeux/mixologue/presentation.svg",
+      "lien": "jeux/mixologue/index.html",
+      "description": "Observe la recette du client, puis verse les ingrédients dans le bon ordre pour préparer sa boisson !"
     }
   ]
 }

@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Mixologue</title>
+<style>
+:root{
+    --encre:#3b2a4a;
+    --violet:#7c6cf0;
+    --rose:#ff6b9d;
+    --bord:rgba(90,60,120,.14);
+    --carte:rgba(255,255,255,.82);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+[hidden]{display:none !important}
+body{
+    font-family:'Trebuchet MS','Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    padding:14px 12px 30px;
+    text-align:center;
+    color:var(--encre);
+    background:
+        radial-gradient(circle at 10% 6%, rgba(255,212,59,.40), transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(124,108,240,.22), transparent 36%),
+        radial-gradient(circle at 50% 108%, rgba(255,107,157,.28), transparent 46%),
+        linear-gradient(180deg,#fff6e9 0%, #ffeef5 50%, #eef2ff 100%);
+    background-attachment:fixed;
+    -webkit-tap-highlight-color:transparent;
+}
+h1{
+    margin:4px 0 2px;
+    font-size:clamp(22px,4.2vw,36px);
+    color:#d6336c;
+    text-shadow:0 2px 0 rgba(255,255,255,.9), 0 0 20px rgba(255,107,157,.3);
+    letter-spacing:.3px;
+}
+.sous-titre{
+    margin:0 auto 12px;
+    max-width:640px;
+    font-size:clamp(13px,1.7vw,16px);
+    color:#6b4a86;
+}
+
+/* ---- HUD ---- */
+.hud{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:0 auto 12px;
+}
+.puce{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:15px;
+    background:var(--carte);
+    border:1px solid var(--bord);
+    border-radius:999px;
+    padding:6px 14px;
+    box-shadow:0 3px 0 rgba(90,60,120,.08);
+}
+.puce b{color:#d6336c;font-variant-numeric:tabular-nums}
+#vies{letter-spacing:2px;font-size:15px}
+
+/* ---- zone de jeu ---- */
+.zone-jeu{
+    position:relative;
+    max-width:640px;
+    margin:0 auto;
+}
+.scene{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:4px 0;
+}
+.client{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    justify-content:center;
+    max-width:520px;
+}
+.visage{
+    font-size:clamp(38px,8vw,52px);
+    line-height:1;
+    filter:drop-shadow(0 4px 6px rgba(90,60,120,.18));
+}
+.visage.content{animation:saut .55s ease}
+@keyframes saut{
+    0%{transform:translateY(0)}
+    40%{transform:translateY(-14px) rotate(-6deg)}
+    100%{transform:translateY(0)}
+}
+.visage.triste{animation:secouer .45s ease}
+@keyframes secouer{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-7px) rotate(-4deg)}
+    75%{transform:translateX(7px) rotate(4deg)}
+}
+.bulle{
+    position:relative;
+    background:#ffffff;
+    border:2px solid var(--bord);
+    border-radius:16px;
+    padding:8px 14px;
+    font-size:clamp(13px,1.9vw,15px);
+    max-width:300px;
+    text-align:left;
+    line-height:1.35;
+    box-shadow:0 4px 0 rgba(90,60,120,.08);
+}
+.bulle::before{
+    content:'';
+    position:absolute;
+    left:-9px;
+    top:50%;
+    margin-top:-7px;
+    border:7px solid transparent;
+    border-right-color:#ffffff;
+}
+
+.verre-bloc{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+.verre{
+    position:relative;
+    width:clamp(124px,26vw,156px);
+    height:clamp(186px,40vw,232px);
+    border:5px solid rgba(120,90,160,.32);
+    border-top:none;
+    border-radius:10px 10px 44px 44px / 10px 10px 56px 56px;
+    background:linear-gradient(100deg, rgba(255,255,255,.9), rgba(255,255,255,.4) 45%, rgba(255,255,255,.75));
+    overflow:hidden;
+    display:flex;
+    align-items:flex-end;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.5), 0 12px 26px rgba(90,60,120,.16);
+}
+.verre::after{
+    content:'';
+    position:absolute;
+    left:16px;
+    top:12px;
+    width:11px;
+    height:62%;
+    border-radius:8px;
+    background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0));
+    pointer-events:none;
+}
+.verre.bravo{animation:bravo .6s ease}
+@keyframes bravo{
+    0%,100%{transform:scale(1)}
+    35%{transform:scale(1.06) rotate(-2deg)}
+    70%{transform:scale(1.04) rotate(2deg)}
+}
+.verre.secousse{animation:secousse .4s ease}
+@keyframes secousse{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px) rotate(-2deg)}
+    45%{transform:translateX(8px) rotate(2deg)}
+    70%{transform:translateX(-5px)}
+}
+.liquide{
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column-reverse;
+}
+.couche{
+    width:100%;
+    flex:0 0 12.5%;
+    height:12.5%;
+    transform-origin:bottom;
+    animation:couler .32s cubic-bezier(.2,.9,.3,1.2);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.08);
+}
+.couche:last-child{border-radius:10px 10px 0 0}
+@keyframes couler{
+    from{transform:scaleY(0); opacity:.4}
+    to{transform:scaleY(1); opacity:1}
+}
+.socle{
+    width:clamp(120px,25vw,150px);
+    height:10px;
+    border-radius:50%;
+    background:rgba(90,60,120,.14);
+    margin-top:-2px;
+    filter:blur(1px);
+}
+
+.etapes{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    min-height:16px;
+}
+.etape{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:rgba(90,60,120,.15);
+    border:2px solid rgba(255,255,255,.95);
+    transition:background .15s, transform .15s;
+}
+.etape.remplie{background:var(--violet);transform:scale(1.15)}
+
+.instruction{
+    min-height:26px;
+    margin:10px auto 12px;
+    font-size:clamp(14px,2vw,17px);
+    font-weight:bold;
+    color:#5b3b78;
+}
+
+/* ---- bouteilles ---- */
+.bouteilles{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin:0 auto 4px;
+    max-width:640px;
+}
+.bouteille{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    width:92px;
+    padding:10px 6px 11px;
+    border-radius:18px;
+    cursor:pointer;
+    background:#ffffff;
+    border:2px solid var(--bord);
+    color:var(--encre);
+    box-shadow:0 5px 0 rgba(90,60,120,.12);
+    font-family:inherit;
+    transition:transform .12s, box-shadow .12s, border-color .2s, opacity .2s;
+    touch-action:manipulation;
+}
+.bouteille .emoji{font-size:30px;line-height:1;pointer-events:none}
+.bouteille .nom{font-size:13px;font-weight:bold;pointer-events:none}
+.bouteille .jauge{
+    width:100%;
+    height:9px;
+    border-radius:99px;
+    background:var(--c);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);
+    pointer-events:none;
+}
+.bouteille .touche{
+    position:absolute;
+    top:6px;
+    right:8px;
+    font-size:11px;
+    font-weight:bold;
+    color:rgba(59,42,74,.4);
+    pointer-events:none;
+}
+.bouteille:hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:0 7px 0 rgba(90,60,120,.12);
+    border-color:var(--c);
+}
+.bouteille:active:not(:disabled){
+    transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(90,60,120,.12);
+}
+.bouteille:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+.bouteille:disabled{opacity:.5;cursor:default}
+.bouteille.actif{
+    transform:translateY(-5px) scale(1.07);
+    opacity:1;
+    border-color:var(--c);
+    box-shadow:0 0 0 4px rgba(124,108,240,.28), 0 8px 0 rgba(90,60,120,.12);
+}
+.bouteille.rate{
+    border-color:#ff4d6d;
+    animation:rate .4s ease;
+}
+@keyframes rate{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+}
+
+/* ---- boutons ---- */
+.btn{
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    color:var(--encre);
+    background:#ffffff;
+    border:2px solid var(--bord);
+    border-radius:999px;
+    padding:8px 15px;
+    box-shadow:0 4px 0 rgba(90,60,120,.14);
+    transition:transform .12s, box-shadow .12s, background .2s;
+}
+.btn:hover{background:#fff7fb;transform:translateY(-1px);box-shadow:0 5px 0 rgba(90,60,120,.14)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(90,60,120,.14)}
+.btn.primaire{
+    background:linear-gradient(180deg,#ff8fb8,#ff5d95);
+    color:#ffffff;
+    border-color:#ff5d95;
+    font-weight:bold;
+    box-shadow:0 4px 0 #d6336c;
+}
+.btn.primaire:hover{background:linear-gradient(180deg,#ffa0c3,#ff6da0)}
+.btn:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+.barre{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:14px auto 0;
+    max-width:640px;
+}
+
+/* ---- voile ---- */
+.voile{
+    position:absolute;
+    inset:0;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:18px;
+    border-radius:22px;
+    background:rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(3px);
+    backdrop-filter:blur(3px);
+    line-height:1.35;
+}
+.voile-titre{
+    font-size:clamp(24px,5vw,34px);
+    font-weight:bold;
+    color:#d6336c;
+}
+.voile-texte{
+    margin:0;
+    max-width:360px;
+    font-size:clamp(14px,2.1vw,16px);
+    color:#5b3b78;
+}
+
+/* ---- règles ---- */
+#regles{
+    max-width:820px;
+    margin:20px auto 0;
+    text-align:left;
+    background:rgba(255,255,255,.82);
+    border:1px solid var(--bord);
+    border-radius:18px;
+    padding:18px 22px 22px;
+    line-height:1.55;
+    font-size:15px;
+    box-shadow:0 8px 24px rgba(90,60,120,.10);
+}
+#regles h2{color:#d6336c;font-size:19px;margin:18px 0 8px}
+#regles h2:first-child{margin-top:0}
+#regles ul,#regles ol{padding-left:22px;margin:0}
+#regles li{margin-bottom:6px}
+#regles kbd{
+    display:inline-block;
+    padding:1px 7px;
+    border-radius:6px;
+    background:#fff0f6;
+    border:1px solid rgba(214,51,108,.3);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>🧃 Le Mixologue 🧃</h1>
+<p class="sous-titre">Observe la recette du client, puis prépare sa boisson en versant les ingrédients dans le bon ordre !</p>
+
+<div class="hud">
+    <span class="puce">⭐ Score <b id="score">0</b></span>
+    <span class="puce">🏆 Record <b id="record">0</b></span>
+    <span class="puce">🧾 Commande n°<b id="manche">1</b></span>
+    <span class="puce" id="vies" title="Vies">❤️❤️❤️</span>
+</div>
+
+<div class="zone-jeu" id="zone-jeu">
+    <div class="scene">
+        <div class="client">
+            <div class="visage" id="visage">🧒</div>
+            <div class="bulle" id="bulle">Bonjour ! J'ai très soif…</div>
+        </div>
+        <div class="verre-bloc">
+            <div class="verre" id="verre">
+                <div class="liquide" id="liquide"></div>
+            </div>
+            <div class="socle"></div>
+        </div>
+        <div class="etapes" id="etapes" aria-hidden="true"></div>
+    </div>
+
+    <p class="instruction" id="instruction" aria-live="polite">Prêt à mélanger ?</p>
+
+    <div class="bouteilles" id="bouteilles"></div>
+
+    <div class="voile" id="voile">
+        <div class="voile-titre" id="voile-titre">🧃 Le Mixologue</div>
+        <p class="voile-texte" id="voile-texte">Un client passe commande : observe les ingrédients qui tombent dans le verre, puis reproduis la recette dans le même ordre. Tu as 3 cœurs… et 3 erreurs, c'est terminé !</p>
+        <button type="button" class="btn primaire" id="voile-bouton">▶️ Commencer</button>
+    </div>
+</div>
+
+<div class="barre">
+    <button type="button" class="btn primaire" id="bouton-rejouer">🔄 Rejouer</button>
+    <button type="button" class="btn" id="bouton-son">🔊 Son</button>
+    <button type="button" class="btn" id="bouton-regles">📖 Règles</button>
+</div>
+
+<section id="regles" hidden>
+    <h2>📜 Comment jouer</h2>
+    <ol>
+        <li>Un client passe commande. Le verre se remplit <b>couche par couche</b> : ce sont les ingrédients de la recette, dans l'ordre.</li>
+        <li>Quand le verre se vide, c'est à toi ! Clique sur les bouteilles <b>dans le même ordre</b> pour reconstituer la boisson.</li>
+        <li>Chaque ingrédient correct rapporte <b>10 points</b>, et chaque boisson réussie <b>25 points bonus</b>.</li>
+        <li>Mauvaise bouteille ? Tu perds un cœur ❤️ et le client te remontre la recette (c'est la même commande).</li>
+        <li>Tu commences avec 3 cœurs. Tous les 3 clients servis, tu regagnes un cœur (3 maximum).</li>
+        <li>À chaque nouvelle commande, la recette s'allonge d'un ingrédient… jusqu'à 8 !</li>
+        <li>Ton meilleur score est enregistré sur cet appareil. 🏆</li>
+    </ol>
+    <h2>🎮 Les commandes</h2>
+    <ul>
+        <li>Clique ou touche une bouteille pour verser son ingrédient.</li>
+        <li>Au clavier, les touches <kbd>1</kbd> à <kbd>6</kbd> choisissent les bouteilles.</li>
+    </ul>
+    <h2>💡 Astuce</h2>
+    <ul>
+        <li>Répète la recette dans ta tête comme une petite chanson : « fraise, menthe, fraise, citron… » 🎵</li>
+    </ul>
+</section>
+
+<script>
+(function(){
+'use strict';
+
+/* ======================= Configuration ======================= */
+
+const INGREDIENTS = [
+    { nom:'Fraise',   emoji:'🍓', couleur:'#ff4d6d', freq:523.25 },
+    { nom:'Citron',   emoji:'🍋', couleur:'#ffd43b', freq:587.33 },
+    { nom:'Menthe',   emoji:'🌿', couleur:'#20c997', freq:659.25 },
+    { nom:'Myrtille', emoji:'🫐', couleur:'#7c6cf0', freq:783.99 },
+    { nom:'Orange',   emoji:'🍊', couleur:'#ff922b', freq:880.00 },
+    { nom:'Chocolat', emoji:'🍫', couleur:'#9c6644', freq:987.77 }
+];
+const CLIENTS = ['🧒','👧','👦','👩','🧑','👵','👴','🐻','🐰','🦊','🐼','🐸','🦄'];
+const PHRASES = [
+    "Bonjour ! J'ai très soif…",
+    "Surprise-moi !",
+    "Un jus bien frais, s'il te plaît !",
+    "La même chose que d'habitude !",
+    "Mmm, j'ai hâte de goûter ça !",
+    "C'est quoi ta spécialité aujourd'hui ?",
+    "Je prendrai bien un mélange coloré !",
+    "Vite, vite, je meurs de soif !"
+];
+const LONGUEUR_MAX = 8;
+const VIES_DEPART = 3;
+const POINTS_INGREDIENT = 10;
+const POINTS_BOISSON = 25;
+const CLE_RECORD = 'mixologue-record';
+const CLE_SON = 'mixologue-son';
+
+/* ======================= Éléments ======================= */
+
+const $ = (id) => document.getElementById(id);
+const voile = $('voile');
+const voileTitre = $('voile-titre');
+const voileTexte = $('voile-texte');
+const voileBouton = $('voile-bouton');
+const visage = $('visage');
+const bulle = $('bulle');
+const verre = $('verre');
+const liquide = $('liquide');
+const etapesEl = $('etapes');
+const instructionEl = $('instruction');
+const bouteillesEl = $('bouteilles');
+const elScore = $('score');
+const elRecord = $('record');
+const elManche = $('manche');
+const elVies = $('vies');
+const boutonRejouer = $('bouton-rejouer');
+const boutonSon = $('bouton-son');
+const boutonRegles = $('bouton-regles');
+const panneauRegles = $('regles');
+
+/* ======================= État ======================= */
+
+let partie = null;
+let modeVoile = 'accueil';
+let record = lireNombre(CLE_RECORD);
+let sonActif = lireBooleen(CLE_SON, true);
+let audioCtx = null;
+
+/* ======================= Utilitaires ======================= */
+
+function lireNombre(cle){
+    try{
+        const v = parseInt(localStorage.getItem(cle), 10);
+        return isNaN(v) ? 0 : v;
+    }catch(e){ return 0; }
+}
+
+function ecrireNombre(cle, valeur){
+    try{ localStorage.setItem(cle, String(valeur)); }catch(e){}
+}
+
+function lireBooleen(cle, defaut){
+    try{
+        const v = localStorage.getItem(cle);
+        return v === null ? defaut : v === '1';
+    }catch(e){ return defaut; }
+}
+
+function ecrireBooleen(cle, valeur){
+    try{ localStorage.setItem(cle, valeur ? '1' : '0'); }catch(e){}
+}
+
+function attendre(ms){
+    return new Promise(function(res){ setTimeout(res, ms); });
+}
+
+function hazard(n){
+    return Math.floor(Math.random() * n);
+}
+
+/* ======================= Son ======================= */
+
+function assurerAudio(){
+    if(!sonActif) return null;
+    try{
+        if(!audioCtx){
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if(!Ctx) return null;
+            audioCtx = new Ctx();
+        }
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }catch(e){
+        return null;
+    }
+}
+
+function bip(freq, duree, type, volume, decalage){
+    const ac = assurerAudio();
+    if(!ac) return;
+    try{
+        const t0 = ac.currentTime + (decalage || 0);
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(volume || 0.08, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t0);
+        o.stop(t0 + duree + 0.03);
+    }catch(e){}
+}
+
+function jouerTon(index){
+    if(!sonActif) return;
+    const f = INGREDIENTS[index].freq;
+    bip(f, 0.24, 'sine', 0.09);
+    bip(f * 2, 0.12, 'triangle', 0.025);
+}
+
+function jouerSon(type){
+    if(!sonActif) return;
+    if(type === 'erreur'){
+        bip(196, 0.22, 'sawtooth', 0.05);
+        bip(146, 0.32, 'sawtooth', 0.05, 0.12);
+    }else if(type === 'reussite'){
+        [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){
+            bip(f, 0.18, 'sine', 0.08, i * 0.09);
+        });
+    }else if(type === 'defaite'){
+        [392, 330, 262, 196].forEach(function(f, i){
+            bip(f, 0.24, 'triangle', 0.07, i * 0.14);
+        });
+    }else if(type === 'clic'){
+        bip(660, 0.06, 'triangle', 0.05);
+    }
+}
+
+function majBoutonSon(){
+    boutonSon.textContent = sonActif ? '🔊 Son' : '🔇 Son coupé';
+    boutonSon.setAttribute('aria-pressed', sonActif ? 'true' : 'false');
+}
+
+/* ======================= Interface ======================= */
+
+function construireBouteilles(){
+    bouteillesEl.innerHTML = '';
+    INGREDIENTS.forEach(function(ing, i){
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bouteille';
+        b.style.setProperty('--c', ing.couleur);
+        b.dataset.ing = String(i);
+        b.setAttribute('aria-label', ing.nom + ' (touche ' + (i + 1) + ')');
+
+        const touche = document.createElement('span');
+        touche.className = 'touche';
+        touche.textContent = String(i + 1);
+
+        const emoji = document.createElement('span');
+        emoji.className = 'emoji';
+        emoji.textContent = ing.emoji;
+
+        const nom = document.createElement('span');
+        nom.className = 'nom';
+        nom.textContent = ing.nom;
+
+        const jauge = document.createElement('span');
+        jauge.className = 'jauge';
+
+        b.appendChild(touche);
+        b.appendChild(emoji);
+        b.appendChild(nom);
+        b.appendChild(jauge);
+
+        b.addEventListener('click', function(){ verser(i); });
+        bouteillesEl.appendChild(b);
+    });
+}
+
+function desactiverBouteilles(oui){
+    bouteillesEl.querySelectorAll('.bouteille').forEach(function(b){
+        b.disabled = !!oui;
+    });
+}
+
+function allumerBouteille(index, actif){
+    const b = bouteillesEl.querySelector('[data-ing="' + index + '"]');
+    if(!b) return;
+    b.classList.toggle('actif', !!actif);
+}
+
+function instruction(texte){
+    instructionEl.textContent = texte;
+}
+
+function majBulle(texte){
+    bulle.textContent = texte;
+}
+
+function majHud(){
+    if(!partie) return;
+    elScore.textContent = partie.score;
+    elRecord.textContent = Math.max(record, partie.score);
+    elManche.textContent = partie.manche;
+    elVies.textContent = '❤️'.repeat(partie.vies) + '🤍'.repeat(VIES_DEPART - partie.vies);
+}
+
+function ajouterCouche(index){
+    const d = document.createElement('div');
+    d.className = 'couche';
+    d.style.background = INGREDIENTS[index].couleur;
+    liquide.appendChild(d);
+}
+
+function viderVerre(){
+    liquide.innerHTML = '';
+}
+
+function majEtapes(){
+    if(!partie) return;
+    etapesEl.innerHTML = '';
+    for(let i = 0; i < partie.recette.length; i++){
+        const d = document.createElement('span');
+        d.className = 'etape' + (i < partie.position ? ' remplie' : '');
+        etapesEl.appendChild(d);
+    }
+}
+
+function nouvelleRecette(){
+    const longueur = Math.min(LONGUEUR_MAX, 2 + (partie.manche - 1));
+    const recette = [];
+    for(let i = 0; i < longueur; i++){
+        let choix = hazard(INGREDIENTS.length);
+        let essais = 0;
+        while(essais < 25 && i >= 2 && recette[i - 1] === choix && recette[i - 2] === choix){
+            choix = hazard(INGREDIENTS.length);
+            essais++;
+        }
+        recette.push(choix);
+    }
+    partie.recette = recette;
+    partie.position = 0;
+}
+
+/* ======================= Déroulement ======================= */
+
+async function deroulerManche(){
+    const p = partie;
+    if(!p) return;
+
+    p.phase = 'demo';
+    desactiverBouteilles(true);
+    viderVerre();
+    p.position = 0;
+    majEtapes();
+    instruction('👀 Observe bien la recette…');
+
+    const intervalle = Math.max(300, 680 - p.manche * 25);
+    await attendre(650);
+    if(p !== partie) return;
+
+    for(let i = 0; i < p.recette.length; i++){
+        if(p !== partie) return;
+        const ing = p.recette[i];
+        allumerBouteille(ing, true);
+        ajouterCouche(ing);
+        jouerTon(ing);
+        p.position = i + 1;
+        majEtapes();
+        await attendre(intervalle);
+        allumerBouteille(ing, false);
+    }
+
+    await attendre(340);
+    if(p !== partie) return;
+
+    viderVerre();
+    p.position = 0;
+    majEtapes();
+    p.phase = 'joueur';
+    desactiverBouteilles(false);
+    instruction('🧃 À toi ! Verse les ingrédients dans le même ordre.');
+}
+
+function verser(index){
+    const p = partie;
+    if(!p || p.phase !== 'joueur' || p.terminee) return;
+
+    if(index === p.recette[p.position]){
+        ajouterCouche(index);
+        jouerTon(index);
+        p.position++;
+        p.score += POINTS_INGREDIENT;
+        majHud();
+        majEtapes();
+        if(p.position >= p.recette.length){
+            reussir();
+        }
+    }else{
+        rater(index);
+    }
+}
+
+async function rater(index){
+    const p = partie;
+    if(!p || p.terminee) return;
+    p.phase = 'transition';
+    desactiverBouteilles(true);
+
+    const bouton = bouteillesEl.querySelector('[data-ing="' + index + '"]');
+    if(bouton){
+        bouton.classList.add('rate');
+        setTimeout(function(){ bouton.classList.remove('rate'); }, 460);
+    }
+    verre.classList.remove('bravo');
+    verre.classList.add('secousse');
+    setTimeout(function(){ verre.classList.remove('secousse'); }, 460);
+    visage.classList.remove('content');
+    visage.classList.add('triste');
+    setTimeout(function(){ visage.classList.remove('triste'); }, 520);
+
+    jouerSon('erreur');
+    p.vies--;
+    majHud();
+    instruction("😅 Oups ! Ce n'était pas le bon ingrédient…");
+
+    await attendre(950);
+    if(p !== partie) return;
+    if(p.vies <= 0){
+        terminer();
+        return;
+    }
+    instruction('👀 Regarde encore la recette…');
+    await attendre(450);
+    if(p !== partie) return;
+    deroulerManche();
+}
+
+async function reussir(){
+    const p = partie;
+    if(!p) return;
+    p.phase = 'transition';
+    desactiverBouteilles(true);
+    p.score += POINTS_BOISSON;
+    p.manche++;
+
+    let msg = '🎉 Boisson servie ! +' + POINTS_BOISSON + ' points bonus';
+    if(p.manche % 3 === 0 && p.vies < VIES_DEPART){
+        p.vies++;
+        msg += ' 💖 Tu regagnes un cœur !';
+    }
+    majHud();
+    verre.classList.add('bravo');
+    visage.classList.add('content');
+    jouerSon('reussite');
+    instruction(msg);
+
+    await attendre(1400);
+    if(p !== partie) return;
+
+    verre.classList.remove('bravo');
+    visage.classList.remove('content');
+    visage.textContent = CLIENTS[hazard(CLIENTS.length)];
+    majBulle(PHRASES[hazard(PHRASES.length)]);
+    nouvelleRecette();
+    majHud();
+    majEtapes();
+
+    await attendre(450);
+    if(p !== partie) return;
+    deroulerManche();
+}
+
+function terminer(){
+    const p = partie;
+    if(!p) return;
+    p.terminee = true;
+    p.phase = 'fin';
+    desactiverBouteilles(true);
+    visage.textContent = '😢';
+    visage.classList.remove('content');
+
+    const nouveauRecord = p.score > record;
+    if(nouveauRecord){
+        record = p.score;
+        ecrireNombre(CLE_RECORD, record);
+        majHud();
+    }
+    jouerSon('defaite');
+
+    const servies = p.manche - 1;
+    modeVoile = 'fin';
+    voile.hidden = false;
+    voileTitre.textContent = '🧃 Partie terminée !';
+    voileTexte.textContent = 'Tu as préparé ' + servies + ' boisson' + (servies > 1 ? 's' : '')
+        + ' et marqué ' + p.score + ' points.'
+        + (nouveauRecord ? ' 🏆 Nouveau record !' : '');
+    voileBouton.textContent = '🔄 Rejouer';
+    instruction('Rejoue pour faire mieux !');
+}
+
+function demarrerPartie(){
+    partie = {
+        score: 0,
+        manche: 1,
+        vies: VIES_DEPART,
+        recette: [],
+        position: 0,
+        phase: 'attente',
+        terminee: false
+    };
+    visage.textContent = CLIENTS[hazard(CLIENTS.length)];
+    majBulle(PHRASES[hazard(PHRASES.length)]);
+    visage.classList.remove('content', 'triste');
+    verre.classList.remove('bravo', 'secousse');
+    viderVerre();
+    voile.hidden = true;
+    nouvelleRecette();
+    majHud();
+    majEtapes();
+    assurerAudio();
+    jouerSon('clic');
+    deroulerManche();
+}
+
+/* ======================= Commandes ======================= */
+
+window.addEventListener('keydown', function(ev){
+    if(ev.key >= '1' && ev.key <= '6'){
+        ev.preventDefault();
+        verser(parseInt(ev.key, 10) - 1);
+    }
+});
+
+voileBouton.addEventListener('click', demarrerPartie);
+boutonRejouer.addEventListener('click', demarrerPartie);
+
+boutonSon.addEventListener('click', function(){
+    sonActif = !sonActif;
+    ecrireBooleen(CLE_SON, sonActif);
+    majBoutonSon();
+    if(sonActif) jouerSon('clic');
+});
+
+boutonRegles.addEventListener('click', function(){
+    const ouvert = panneauRegles.hidden;
+    panneauRegles.hidden = !ouvert;
+    boutonRegles.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    boutonRegles.textContent = ouvert ? '📖 Masquer les règles' : '📖 Règles';
+    if(ouvert) panneauRegles.scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+
+/* ======================= Démarrage ======================= */
+
+construireBouteilles();
+majBoutonSon();
+majHud();
+
+window.Mixologue = {
+    partie: function(){ return partie; },
+    demarrer: demarrerPartie,
+    verser: verser
+};
+
+})();
+</script>
+</body>
+</html>
